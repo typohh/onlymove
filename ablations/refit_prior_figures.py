@@ -13,11 +13,13 @@ what they are for is that the parts the data does not pin come out the same
 from one seed to the next and that no user is explained by floors. So each
 configuration is read for:
 
-  - cross-seed agreement of the per-problem floors, slopes and ratings (the
-    Spearman correlation between two seeds' values over every problem,
-    averaged over all seed pairs);
-  - the spread across seeds of the floor's centre (the median floor) and of
-    the lapse;
+  - cross-seed agreement of the per-problem slopes and ratings (the Spearman
+    correlation between two seeds' values over every problem, averaged over
+    all seed pairs);
+  - the spread across seeds of the floor and of the lapse. A fit carries ONE
+    floor for every problem, so the floor has no per-problem agreement to
+    read: its consistency is whether that one value lands in the same place
+    from seed to seed;
   - how much of a user's predicted success the floors carry: over a user's
     attempts after their first PARK_SKIP, the floor's share is
     sum(floor * (1 - curve)) / sum(prediction), curve being
@@ -37,10 +39,9 @@ a paired t-test and the count of seeds on the better side.
   prior.<cfg>_gain_ci_mnat        seed; positive = the arm predicts better;
   prior.<cfg>_gain_p              its 95% half-width, paired t p, and seeds
   prior.<cfg>_seeds_better        on the better side (non-shipped configs)
-  prior.<cfg>_floor_agree         cross-seed Spearman of per-problem floors
-  prior.<cfg>_slope_agree         ... of slopes
+  prior.<cfg>_slope_agree         cross-seed Spearman of per-problem slopes
   prior.<cfg>_rating_agree        ... of ratings
-  prior.<cfg>_floor_median_lo/hi  lowest / highest median floor over seeds
+  prior.<cfg>_floor_lo/hi         lowest / highest floor over seeds
   prior.<cfg>_lapse_lo/hi         lowest / highest lapse over seeds
   prior.<cfg>_parked_max          users whose floor share passes PARK_SHARE,
                                   worst seed
@@ -177,6 +178,11 @@ def load_fit(arm):
         parts.append(f.assign(size=z))
     f = pd.concat(parts).set_index(["size", "tsumego_id"])
     require(not f.index.has_duplicates, f"{arm}: a duplicate problem key")
+    # One floor per fit is what the floor figures below are stated on: a fit
+    # with per-problem floors needs a per-problem agreement reading instead.
+    require(f.floor.nunique() == 1,
+            f"{arm} carries {f.floor.nunique()} distinct floors — this producer "
+            f"reads a fit with one floor for every problem")
     # The rating is the 80% point; the difficulty is recovered from it.
     q = ((CALIBRATION_P - f.floor) / (1 - f.floor - lam)).clip(1e-6, 1 - 1e-6)
     f["difficulty"] = f.rating - np.log(q / (1 - q)) / f.slope
@@ -238,14 +244,13 @@ def measure():
         fits = [f for f, _, _ in loaded]
         park = [parked(f, th, lam, late) for f, th, lam in loaded]
         users = park[0]["users"]
-        meds = [float(f.floor.median()) for f in fits]
+        floors = [float(f.floor.iloc[0]) for f in fits]
         lams = [lam for _, _, lam in loaded]
         lv = {s: level(arms[names[s]]["metrics"]) for s in SEEDS}
         c = {"levels": lv, "level": statistics.fmean(lv.values()),
-             "floor_agree": agreement(fits, "floor"),
              "slope_agree": agreement(fits, "slope"),
              "rating_agree": agreement(fits, "rating"),
-             "floor_median_lo": min(meds), "floor_median_hi": max(meds),
+             "floor_lo": min(floors), "floor_hi": max(floors),
              "lapse_lo": min(lams), "lapse_hi": max(lams),
              "parked_max": max(p["parked"] for p in park),
              "parked_attempts_max": max(p["parked_attempts"] for p in park),
@@ -287,17 +292,15 @@ def figures():
     for cfg, c in m["per"].items():
         noun = CFG_NOUN[cfg]
         figs += [
-            Figure(f"prior.{cfg}_floor_agree", c["floor_agree"], ".2f",
-                   f"{noun}: cross-seed Spearman of the per-problem floors, "
-                   f"averaged over seed pairs"),
             Figure(f"prior.{cfg}_slope_agree", c["slope_agree"], ".2f",
-                   f"{noun}: the same for slopes"),
+                   f"{noun}: cross-seed Spearman of the per-problem slopes, "
+                   f"averaged over seed pairs"),
             Figure(f"prior.{cfg}_rating_agree", c["rating_agree"], ".3f",
                    f"{noun}: the same for ratings"),
-            Figure(f"prior.{cfg}_floor_median_lo", c["floor_median_lo"], ".2f",
-                   f"{noun}: lowest median floor over the seeds"),
-            Figure(f"prior.{cfg}_floor_median_hi", c["floor_median_hi"], ".2f",
-                   f"{noun}: highest median floor over the seeds"),
+            Figure(f"prior.{cfg}_floor_lo", c["floor_lo"], ".2f",
+                   f"{noun}: lowest floor over the seeds (one floor per fit)"),
+            Figure(f"prior.{cfg}_floor_hi", c["floor_hi"], ".2f",
+                   f"{noun}: highest floor over the seeds"),
             Figure(f"prior.{cfg}_lapse_lo", c["lapse_lo"], ".3f",
                    f"{noun}: lowest lapse over the seeds"),
             Figure(f"prior.{cfg}_lapse_hi", c["lapse_hi"], ".3f",
@@ -342,15 +345,15 @@ def main():
           f"{m['gpu']}; {m['users']} users read for floor explanation; pooled "
           f"run-to-run sd {m['pooled_sd']:.1f} mnat)\n")
     print(f"{'configuration':<10}{'level':>8}{'gain':>7}{'±95%':>6}{'p':>7}{'better':>8}"
-          f"{'floorρ':>8}{'slopeρ':>8}{'ratingρ':>9}{'med floor':>12}{'lapse':>13}"
+          f"{'slopeρ':>8}{'ratingρ':>9}{'floor':>12}{'lapse':>13}"
           f"{'parked':>14}{'max share':>10}{'floor share':>14}{'≥0.8':>6}")
     for cfg, c in m["per"].items():
         g = (f"{c['gain']:>+7.2f}{c['gain_ci']:>6.2f}{c['gain_p']:>7.3f}"
              f"{c['seeds_better']:>5}/{len(SEEDS)}"
              if cfg != "shipped" else f"{'—':>7}{'':>6}{'':>7}{'':>8}")
-        print(f"{cfg:<10}{c['level']:>8.4f}{g}{c['floor_agree']:>8.2f}"
+        print(f"{cfg:<10}{c['level']:>8.4f}{g}"
               f"{c['slope_agree']:>8.2f}{c['rating_agree']:>9.3f}"
-              f"{c['floor_median_lo']:>6.2f}–{c['floor_median_hi']:<5.2f}"
+              f"{c['floor_lo']:>6.2f}–{c['floor_hi']:<5.2f}"
               f"{c['lapse_lo']:>6.3f}–{c['lapse_hi']:<6.3f}"
               f"{'/'.join(map(str, c['parked'])):>14}{c['user_share_max']:>10.2f}"
               f"{c['floor_share_lo']:>7.3f}–{c['floor_share_hi']:<6.3f}"

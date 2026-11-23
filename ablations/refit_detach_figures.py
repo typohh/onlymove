@@ -135,11 +135,16 @@ def load_panel():
 
     # Each configuration's knobs, on the records. Everything not named must be
     # off — a shipped arm carrying a detachment would be the wrong baseline.
+    # The mutual term's detachment is read only where the term has a weight:
+    # at weight zero there is no term for it to route, and every such arm
+    # records the default.
     knobs = ("teach_detach", "ortho_detach", "ortho_axes_detach")
     for cfg, (pat, expect) in CONFIGS.items():
         for s in SEEDS:
             m = arms[pat.format(s)]["metrics"]
             for k in knobs:
+                if k == "ortho_axes_detach" and not m.get("ortho_axes", 0.0) > 0:
+                    continue
                 require(bool(m.get(k, False)) == bool(expect.get(k, False)),
                         f"{pat.format(s)} records {k}={m.get(k)}")
             require((m.get("ortho_axes", 0.0) > 0) == (cfg == "mutual"),

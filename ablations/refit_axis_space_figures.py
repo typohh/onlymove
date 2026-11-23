@@ -249,9 +249,12 @@ def load_panel():
                 f"`ortho_axes 0` declared in the manifest")
         # The term here is the UNDETACHED one — its gradient reaching the
         # trunk is the cost this panel measures — and a baseline that detaches
-        # it by default would run the manifest's arm as a different fit.
-        require(not any(arms[pat.format(s)]["metrics"].get("ortho_axes_detach", False)
-                        for s in SEEDS),
+        # it by default would run the manifest's arm as a different fit. The
+        # flag is read only where the term has a weight: at weight zero there
+        # is no term for it to route, and every such arm records the default.
+        require(w == 0
+                or not any(arms[pat.format(s)]["metrics"].get("ortho_axes_detach", False)
+                           for s in SEEDS),
                 f"{cfg} ran its mutual penalty detached; this panel's mutual arm "
                 f"is the undetached term, so the manifest must declare "
                 f"`ortho_axes_detach 0`")
