@@ -95,6 +95,8 @@ def read_queue(path):
     if not os.path.exists(path):
         return items
     running_now = live_arms()
+    from ablations.archive_panel import stale_arms
+    stale_by_panel = {}
     for raw in open(path):
         line = raw.split("#", 1)[0].strip()
         if not line:
@@ -106,6 +108,15 @@ def read_queue(path):
                   flush=True)
             continue
         manifest = json.load(open(manifest_path))
+        if panel not in stale_by_panel:
+            stale_by_panel[panel] = stale_arms(panel)
+            if stale_by_panel[panel]:
+                print(f"  queue: {panel} holds records from a retired baseline "
+                      f"({', '.join(stale_by_panel[panel])}) — archive it "
+                      f"(`python -m ablations.archive_panel {panel} --apply`); "
+                      f"skipping its arms", flush=True)
+        if stale_by_panel[panel]:
+            continue
         for arm in (arms or list(manifest["arms"])):
             if arm not in manifest["arms"]:
                 print(f"  queue: {panel} has no arm {arm!r}, skipping",

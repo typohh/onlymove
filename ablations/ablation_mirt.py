@@ -47,7 +47,6 @@ Run a whole panel (skip-existing, optional concurrency) with
 """
 
 import argparse
-import hashlib
 import json
 import os
 import sqlite3
@@ -58,6 +57,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
+from ablations._figures import TRAINER_SOURCES, file_digest  # noqa: E402
 from pipeline import train_mirt  # noqa: E402
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.model_constants import (  # noqa: E402
@@ -93,14 +93,6 @@ def held_out_kwargs(cfg):
     return {"stop_row_frac": HELD_ASIDE_FRAC, "calibrate": False}
 
 
-def _sha16(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()[:16]
-
-
 def snapshot_pins(cfg=None):
     """What an arm was measured against. A producer compares these across the
     arms of a panel and against the current tree: a `fetch_database` between
@@ -122,15 +114,23 @@ def snapshot_pins(cfg=None):
     git = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                          cwd=PROJECT_ROOT, capture_output=True, text=True,
                          check=True).stdout.strip()
+    # The production check reads the trainer's constants back out of `git` at
+    # this revision, which describes the run only if the trainer's files were
+    # committed when it started.
+    trainer_dirty = bool(subprocess.run(
+        ["git", "status", "--porcelain", "--", *TRAINER_SOURCES],
+        cwd=PROJECT_ROOT, capture_output=True, text=True,
+        check=True).stdout.strip())
     import torch
     cfg = cfg or {}
     return {
         "db_max_id": db_max_id,
         "git": git,
+        "trainer_dirty": trainer_dirty,
         # The EFFECTIVE bank files, so an arm taught from a dev bank is pinned to
         # what it was taught from rather than to the shipped pair.
-        "labels_sha": _sha16(cfg.get("bank_labels", train_mirt.LABELS)),
-        "proxies_sha": _sha16(cfg.get("bank_proxies", train_mirt.MOTIF_PROXIES)),
+        "labels_sha": file_digest(cfg.get("bank_labels", train_mirt.LABELS)),
+        "proxies_sha": file_digest(cfg.get("bank_proxies", train_mirt.MOTIF_PROXIES)),
         "blocks": str(cfg.get("blocks", PRODUCTION_BLOCKS)),
         "pca_dim": int(cfg.get("pca_dim", PCA_DIM)),
         "act_source": str(cfg.get("act_source", "store")),

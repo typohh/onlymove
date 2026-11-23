@@ -107,7 +107,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
 from ablations._figures import (Figure, require, panel_regime, arm_rates,  # noqa: E402
-                                LEGACY_LR_NET, LEGACY_LR_FIELD)
+                                production_value)
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.model_constants import SEED  # noqa: E402
 
@@ -256,10 +256,11 @@ def load_panel():
                     f"{want:g} — the arm does not measure the point it is named "
                     f"for")
         arm = g["arms"]["net_slow"]
-        require(math.isclose(rates[arm][0], LEGACY_LR_NET / 3.0, rel_tol=1e-9)
-                and rates[arm][1] == LEGACY_LR_FIELD,
-                f"{arm} runs at {rates[arm]}, not the shipped field rate with a "
-                f"third of the shipped net rate")
+        net, field = production_value("lr_net"), production_value("lr_field")
+        require(math.isclose(rates[arm][0], net / 3.0, rel_tol=1e-9)
+                and math.isclose(rates[arm][1], field, rel_tol=1e-9),
+                f"{arm} runs at {rates[arm]}, not the shipped field rate "
+                f"{field} with a third of the shipped net rate {net}")
     return arms, rates, budget, schedule, unit, groups
 
 

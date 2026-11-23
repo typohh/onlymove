@@ -67,9 +67,9 @@ SCHEDULE_PANEL = "schedule"
 PATIENCES = (5, 10, 20, 50)
 
 # Config keys that select the DRAW or the initialization rather than anything
-# the model is made of. An arm carrying only these is a replicate of the
-# constant-rate configuration; one carrying anything else — another budget,
-# another feature basis, a decayed rate — is a different fit.
+# the model is made of. An arm carrying only these, beside its declared
+# schedule and budget, is a replicate of a constant-rate configuration; one
+# carrying anything else — another feature basis, say — is a different fit.
 REPLICATE_KEYS = ("seed", "stop_unit", "split_seed")
 
 
@@ -97,7 +97,7 @@ def constant_arms(unit="row"):
     require(os.path.isdir(panel_dir),
             f"no {panel_dir} — this producer replays a patience rule on the "
             f"constant-rate arms that panel records, and there are none")
-    by_seed, records = {}, {}
+    by_budget = {}
     for entry in sorted(os.listdir(panel_dir)):
         if not entry.endswith(".json"):
             continue
@@ -110,8 +110,12 @@ def constant_arms(unit="row"):
             continue
         for key in REPLICATE_KEYS:
             cfg.pop(key, None)
-        if cfg or rec["metrics"].get("lr_schedule", "constant") != "constant":
+        # The schedule panel declares every arm's schedule and budget.
+        cfg.pop("epochs", None)
+        if (cfg.pop("lr_schedule", None) != "constant" or cfg
+                or rec["metrics"]["lr_schedule"] != "constant"):
             continue
+        records = by_budget.setdefault(int(rec["metrics"]["epochs"]), {})
         prior = records.get(seed, (None, None))[0]
         require(prior is None,
                 f"{SCHEDULE_PANEL}/{arm} and {SCHEDULE_PANEL}/{prior} are both "
@@ -119,9 +123,15 @@ def constant_arms(unit="row"):
                 f"observation, and counting a repeat twice would report it as "
                 f"agreement between runs")
         records[seed] = (arm, rec)
-    require(records,
+    require(by_budget,
             f"no constant-rate arm of {SCHEDULE_PANEL} holds aside "
             f"{unit}s — run that panel's constant arms first")
+    # THE CONSTANT BASELINE IS THE SHORTEST CONSTANT BUDGET the panel carries
+    # — the same rule `refit_schedule_figures` reads its baseline by. The
+    # longer constant arms exist to run the shipping budget undecayed, which
+    # is a different question from where a constant run's closing window sits.
+    records = by_budget[min(by_budget)]
+    by_seed = {}
     budget, schedule = panel_regime({a: r for a, r in records.values()})
     for seed, (arm, rec) in records.items():
         trace = rec["metrics"]["trace"]

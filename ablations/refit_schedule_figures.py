@@ -65,7 +65,8 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
-from ablations._figures import Figure, require  # noqa: E402
+from ablations._figures import (Figure, require,  # noqa: E402
+                                require_production_baseline)
 from utils.paths import DB_SQLITE  # noqa: E402
 
 TIER = "refit"
@@ -107,6 +108,9 @@ def load_panel():
                 f"{arm} ran {rec['config']!r}, the manifest declares "
                 f"{manifest['arms'][arm]!r} — the record is not this arm")
         arms[arm] = rec
+    # Every arm declares its schedule and budget, so the production check
+    # exempts both and holds every other knob to what ships now.
+    require_production_baseline(arms)
     # THIS PANEL CARRIES MANY BUDGETS ON PURPOSE, which is why it does not use
     # the one-budget rule every other panel does: the budget is one of the two
     # things being measured. What is required instead is that every arm can

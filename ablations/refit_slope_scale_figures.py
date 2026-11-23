@@ -36,7 +36,10 @@ how well the fit generalizes to POSITIONS, which a row split does not probe; a
 row-split optimum can sit closer to one than a problem-split optimum would for
 that reason alone.
 
-WHICH ARMS ARE READ. Any arm under `dev_runs/<panel>/` whose recorded config is
+WHICH ARMS ARE READ. Any arm of a live panel (`dev_runs/<panel>/`, never an
+archived `<panel>.<regime>/`) that ran at the production baseline
+(`_figures.baseline_drift`; a stale record is passed over and counted, since
+this producer reads arms other panels own) and whose recorded config is
 empty or carries nothing but `seed` — those are independent runs of one
 configuration at different seeds, which is exactly what the seed-spread half of
 the claim needs. A config carrying anything else is a different experiment, a
@@ -100,7 +103,8 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
-from ablations._figures import Figure, require, panel_regime  # noqa: E402
+from ablations._figures import (Figure, require, panel_regime,  # noqa: E402
+                                baseline_drift)
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.model_constants import SEED  # noqa: E402
 
@@ -131,18 +135,15 @@ SHIPPED_MULT_FILE = os.path.join("ratings", "rating_constants.json")
 # --- the arms --------------------------------------------------------------
 
 def load_shipped_arms():
-    """Every arm under dev_runs whose config is the shipped one, as a list of
-    dicts, plus the (budget, schedule) regime they all ran under.
+    """Every live-panel arm at the production baseline whose config is the
+    shipped one, as a list of dicts, plus the (budget, schedule) regime they
+    ran under.
 
-    THE REGIME IS READ OFF THE ARMS, not off the trainer's current constants:
-    these records are only ever compared to each other, so an arm measured under
-    a retired baseline keeps its meaning and a producer pinned to the shipped
-    budget would make every one of them unquotable the moment that constant
-    moves. What is required instead is that the arms READ HERE share one regime,
-    since the seed spread this producer prices is a spread between runs of one
-    configuration and two regimes are two configurations. A mixed set raises
-    rather than being narrowed to one regime: dropping arms quietly would leave
-    the count of observations depending on what happened to be lying on disk.
+    The filter is the production baseline and nothing looser: the seed spread
+    this producer prices is a spread between runs of the configuration that
+    ships, and an arm measured under a retired baseline is a different
+    configuration. `panel_regime` then requires the arms read to agree on the
+    rest, and a mixed set raises rather than being narrowed.
 
     A SHORT SMOKE ARM never becomes a candidate by a different route: an arm run
     with `--epochs` (which is how `run_panel --smoke-epochs` overrides a whole
@@ -151,10 +152,10 @@ def load_shipped_arms():
     require(os.path.isdir(DEV_RUNS),
             f"no {DEV_RUNS} — this producer reads the sweep out of panels that "
             f"have already run, and there are none")
-    arms = []
+    arms, stale = [], 0
     for panel in sorted(os.listdir(DEV_RUNS)):
         panel_dir = os.path.join(DEV_RUNS, panel)
-        if not os.path.isdir(panel_dir):
+        if not os.path.isdir(panel_dir) or "." in panel:
             continue
         for entry in sorted(os.listdir(panel_dir)):
             if not entry.endswith(".json"):
@@ -165,6 +166,9 @@ def load_shipped_arms():
             cfg = record.get("config", {})
             if set(cfg) - SHIPPED_CONFIG_KEYS:
                 continue
+            if baseline_drift(record):
+                stale += 1
+                continue
             metrics = record["metrics"]
             arms.append({
                 "panel": panel, "arm": arm, "name": f"{panel}/{arm}",
@@ -174,8 +178,9 @@ def load_shipped_arms():
             })
     require(arms,
             f"no arm under {DEV_RUNS} carries the shipped configuration (an "
-            f"empty config, or one holding nothing but `seed`) — run a panel "
-            f"that includes such an arm first")
+            f"empty config, or one holding nothing but `seed`) at the "
+            f"production baseline ({stale} stale ones passed over) — run a "
+            f"panel that includes such an arm first")
     budget, schedule = panel_regime({a["name"]: a["record"] for a in arms})
     return arms, budget, schedule
 

@@ -137,6 +137,14 @@ def main(argv=None):
     manifest = json.load(open(path))
     panel = manifest["panel"]
     panel_dir = os.path.join(DEV_RUNS, panel)
+    from ablations.archive_panel import stale_arms
+    stale = stale_arms(panel)
+    if stale:
+        raise SystemExit(
+            f"{panel} holds records measured under a baseline other than the "
+            f"production one ({', '.join(stale)}). Archive the panel first "
+            f"(`python -m ablations.archive_panel {panel} --apply`); arms "
+            f"run beside them would leave it straddling two baselines.")
     os.makedirs(panel_dir, exist_ok=True)
 
     todo = []

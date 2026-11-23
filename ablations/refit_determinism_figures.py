@@ -7,17 +7,20 @@ stack varies, and that this was checked rather than assumed: a repeated run on
 one machine reproduces every per-problem output BITWISE. That check needs two
 independent invocations of one configuration on one machine, and the refit
 panels supply them for free — several panels carry a `shipped` arm, each run in
-its own process, and any two arms anywhere under `dev_runs/` whose EFFECTIVE
-configuration is identical are exactly such a repeat.
+its own process, and any two arms of the live panels under `dev_runs/` whose
+EFFECTIVE configuration is identical are exactly such a repeat.
 
 EFFECTIVE means the recorded config together with the budget and the schedule
 the arm actually ran, which are properties of the run rather than of the
 trainer's constants at the moment this is read. Two arms of one config at two
-budgets are not a repeat, and nothing here is measured against the shipped
-budget: a pair keeps its meaning after the baseline moves, and what such a move
-costs is only that the pairs on disk describe the PREVIOUS regime until a panel
-is re-measured. The printout says which regime each pair ran under for that
-reason.
+budgets are not a repeat.
+
+ONLY ARMS AT THE PRODUCTION BASELINE ARE READ (`_figures.baseline_drift`):
+§1.8's claim is about the fit that ships, and a pair measured under a retired
+baseline says whether THAT fit repeated. Archived panels (`<panel>.<regime>/`)
+are not read at all; a stale record still in a live panel is passed over and
+counted in the printout. This producer reads arms other panels own, so it never
+refuses on one — that is their producer's job.
 
 So this producer trains nothing and adds no arms. It groups every arm record by
 its effective configuration, keeps the groups holding more than one arm, and
@@ -45,11 +48,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
-from ablations._figures import Figure, require  # noqa: E402
-# Imported as a MODULE and read in `main` alone, for one line of printed
-# context. Nothing here selects, groups or checks an arm against the trainer's
-# current constants — a repeat is a repeat under the regime it ran.
-from pipeline import train_mirt  # noqa: E402
+from ablations._figures import Figure, baseline_drift, require  # noqa: E402
 
 TIER = "refit"
 
@@ -98,7 +97,9 @@ def regime_of(record):
 
 
 def load_arms():
-    """Every arm record under dev_runs, as (panel, arm, record, arm_dir).
+    """Every arm record of a live panel under dev_runs that ran at the
+    production baseline, as (panel, arm, record, arm_dir), and how many stale
+    records were passed over.
 
     AN ARM RECORD IS WHAT `ablations.ablation_mirt` WRITES: config, pins and
     metrics. `dev_runs/` also holds JSON that is not one — the exploration
@@ -106,10 +107,10 @@ def load_arms():
     pins — and a record that cannot say which machine, revision and attempt
     log it ran against cannot be half of a repeat, whose whole scope is one
     machine at one revision. Such files are passed over, never guessed at."""
-    out = []
+    out, stale = [], 0
     for panel in sorted(os.listdir(DEV_RUNS)) if os.path.isdir(DEV_RUNS) else []:
         panel_dir = os.path.join(DEV_RUNS, panel)
-        if not os.path.isdir(panel_dir):
+        if not os.path.isdir(panel_dir) or "." in panel:
             continue
         for entry in sorted(os.listdir(panel_dir)):
             if not entry.endswith(".json"):
@@ -119,9 +120,12 @@ def load_arms():
             if not (isinstance(record, dict)
                     and {"config", "pins", "metrics"} <= set(record)):
                 continue
+            if baseline_drift(record):
+                stale += 1
+                continue
             out.append((panel, arm, record,
                         os.path.join(panel_dir, arm)))
-    return out
+    return out, stale
 
 
 def repeat_pairs(arms):
@@ -150,10 +154,11 @@ def repeat_pairs(arms):
 
 
 def measure():
-    arms = load_arms()
+    arms, stale = load_arms()
     require(arms,
-            f"no arm records under {DEV_RUNS} — this producer reads "
-            f"repeats out of panels that have already run")
+            f"no arm record under {DEV_RUNS} ran at the production baseline "
+            f"({stale} stale ones passed over) — this producer reads repeats "
+            f"out of panels that have already run")
     pairs = repeat_pairs(arms)
     require(pairs,
             "no two arms under dev_runs share a configuration, so the panels "
@@ -194,7 +199,7 @@ def measure():
             "pp_compared": per_problem_compared,
             "pp_differing": per_problem_differing,
             "problems": problems, "traces_identical": traces_identical,
-            "gpu": pairs[0][0][2]["pins"]["gpu"],
+            "gpu": pairs[0][0][2]["pins"]["gpu"], "stale": stale,
             "regimes": sorted({regime_of(a[2]) for a, _ in pairs}),
             "examples": [(a[0] + "/" + a[1], b[0] + "/" + b[1],
                           regime_of(a[2])) for a, b in pairs]}
@@ -230,17 +235,11 @@ def figures():
 
 def main():
     m = measure()
-    print(f"repeats found: {m['pairs']}  (one machine: {m['gpu']})")
+    print(f"repeats found: {m['pairs']}  (one machine: {m['gpu']}; arms at the "
+          f"production baseline only, {m['stale']} stale record(s) passed over)")
     for a, b, (budget, schedule, ramp) in m["examples"]:
         print(f"  {a}  vs  {b}   [{budget} epochs, {schedule} rate, "
               f"{ramp}-epoch ramp]")
-    current = (train_mirt.EPOCHS, train_mirt.LR_SCHEDULE,
-               int(getattr(train_mirt, "LR_WARMUP_EPOCHS", 0)))
-    if current not in m["regimes"]:
-        print(f"  NOTE: no repeat runs the trainer's current regime "
-              f"({current[0]} epochs, {current[1]} rate, {current[2]}-epoch "
-              f"ramp) — the bitwise claim is so far verified on the previous "
-              f"regime only.")
     print(f"per-problem files: {m['pp_compared'] - m['pp_differing']}"
           f"/{m['pp_compared']} identical  "
           f"({m['problems']} problems per repeat)")

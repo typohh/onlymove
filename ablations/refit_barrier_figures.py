@@ -2,6 +2,15 @@
 """The divergence barrier's figures (methodology §1.7), read from the `barrier`
 refit panel — the first refit-tier producer.
 
+PRODUCTION RUNS WITHOUT THE BARRIER, so the panel's `shipped` arms are the fit
+without it and `barrier_on` is the fit carrying it at 0.3. Every figure is
+stated about the BARRIER, whichever side of it ships: the `off` figures are the
+fit without it read against the fit with it (the shipped arm against
+`barrier_on`), and the `tenx` figures are ten times the weight read against the
+weight it multiplies (`barrier_10x` against `barrier_on`). The producer requires
+production's barrier weight to be zero, since the arm names say which side
+ships and the figures would be reversed under the other.
+
 A refit-tier producer never trains: it reads the arm records a panel run wrote
 under `dev_runs/<panel>/` (`ablations.run_panel`, locally or via
 `auxiliary/vast_orchestration.py ablate`) and hard-fails when the panel is missing, short
@@ -26,15 +35,16 @@ ship; the mean over the last third is the level the arm settled at, which the
 final checkpoint only samples at one point of the wander. Neither reading is a
 summary of the other, so both carry a key and the tail one is the headline.
 
-BOTH VARIANTS ARE SCORED HELD-OUT, the ten-times arm included. §1.7 chooses the
-weight by held-out sweep and names ten times as the failure direction, so where
-that arm actually lands is part of the claim: a document cannot rest on a sweep
-whose losing arm was never scored, whichever way it falls.
+EVERY ARM IS SCORED HELD-OUT, the ten-times arm included. §1.7's case against
+the barrier is that the width of the rating's upper tail follows its weight at
+no price the likelihood resolves, so where the heavier weight lands held-out is
+part of the claim, whichever way it falls.
 
-A REFUTED CLAIM IS A MEASUREMENT, NOT A BROKEN INPUT. If removing the barrier
-turns out to cost nothing held-out, that is the finding this panel exists to
-make and the sentence quoting it is what needs rewriting — so it is emitted as
-`barrier.off_stop_cost_worse` rather than raised. Hard failure is kept for
+A REFUTED CLAIM IS A MEASUREMENT, NOT A BROKEN INPUT. Whatever removing the
+barrier costs or buys held-out is the finding this panel exists to make, and a
+sentence quoting the other direction is what needs rewriting — so the direction
+is emitted as `barrier.off_stop_cost_sign_consistent` and the signed costs
+rather than raised. Hard failure is kept for
 inputs: a record missing, short of budget, mismatched against the manifest,
 unpaired inside its seed, or stale against the attempt log.
 
@@ -50,10 +60,10 @@ unpaired inside its seed, or stale against the attempt log.
                                    comparable to each other and not to the
                                    shipped fit's calibrated ratings.
   barrier.off_slope_at_floor_pct   share of slopes on the clamp without it.
-  barrier.off_stop_tail_cost_mnat  the barrier-off arm's held-out (stop-split)
-                                   cost against the shipped arm of its own seed,
-                                   over the last third of the budget, in
-                                   millinats — the headline cost.
+  barrier.off_stop_tail_cost_mnat  the barrier-off (shipped) arm's held-out
+                                   (stop-split) cost against the barrier_on arm
+                                   of its own seed, over the last third of the
+                                   budget, in millinats — the headline cost.
   barrier.off_stop_cost_mnat       the same cost read at the final epoch.
   barrier.off_stop_cost_worse      1 when removing the barrier is worse
                                    held-out at every seed on both readings — the
@@ -65,16 +75,18 @@ unpaired inside its seed, or stale against the attempt log.
                                    `<!-- fig-guard: KEY == 1 -->` beside a
                                    sentence that names the direction of that
                                    cost, never for a span.
+  barrier.on_rating_span           the p0.1..p99.9 rating span with the barrier
+                                   at 0.3 — the reference both the blow-out and
+                                   the compression are read against.
   barrier.tenx_rating_span         the p0.1..p99.9 rating span at ten times the
                                    barrier weight — the compression failure the
                                    weight is swept between.
   barrier.tenx_stop_tail_cost_mnat  the ten-times arm's held-out cost against
-  barrier.tenx_stop_cost_mnat      the shipped arm, the same two readings — the
-                                   losing end of the sweep, scored.
+  barrier.tenx_stop_cost_mnat      the barrier_on arm, the same two readings.
   barrier.tenx_cost_sign_consistent  the same 0/1 seed agreement for that pair.
   barrier.seeds                    seeds per configuration.
   barrier.tenx_span_narrower_seeds  seeds at which ten times the weight narrows
-                                   the rating span against the shipped arm.
+                                   the rating span against the barrier_on arm.
   barrier.shipped_wander_sd_mnat   the shipped arm's own held-out spread across
   barrier.shipped_wander_range_mnat  the last third of ITS OWN run — the floor
                                    every contrast above is read against.
@@ -93,7 +105,8 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
-from ablations._figures import Figure, require, panel_regime  # noqa: E402
+from ablations._figures import (Figure, require, panel_regime,  # noqa: E402
+                                production_value)
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.model_constants import SEED  # noqa: E402
 
@@ -104,9 +117,14 @@ PANEL_DIR = os.path.join(PROJECT_ROOT, "ablations", "dev_runs", PANEL)
 MANIFEST = os.path.join(PROJECT_ROOT, "ablations", "panels", f"{PANEL}.json")
 # One record per CONFIGURATION per seed. The manifest names a replicate by
 # suffixing the configuration it repeats, which is what lets every delta be
-# matched to the baseline of its own seed.
-CONFIGS = ("shipped", "barrier_off", "barrier_10x")
+# matched to the arms of its own seed. `shipped` is production: no barrier.
+CONFIGS = ("shipped", "barrier_on", "barrier_10x")
 BASELINE = CONFIGS[0]
+# The barrier weight the contrasts are read against: the `off` contrast is the
+# shipped arm against it, the `tenx` contrast ten times it against it.
+REFERENCE = "barrier_on"
+REFERENCE_WEIGHT = 0.3
+TENX_WEIGHT = 10 * REFERENCE_WEIGHT
 
 
 def replicate_suffixes(manifest):
@@ -175,6 +193,10 @@ def load_panel():
     # later change to the shipped budget or schedule must not make a finished
     # panel unquotable.
     budget, schedule = panel_regime(arms, barrier_may_vary=True)
+    require(production_value("shallow_w") == 0.0,
+            f"production now runs the barrier at "
+            f"{production_value('shallow_w')} — this panel's `shipped` arms are "
+            f"the fit WITHOUT it and every figure below would be reversed")
     unit = panel_unit(arms)
     for arm, r in arms.items():
         require(r["metrics"]["trace"]
@@ -217,7 +239,16 @@ def load_panel():
             f"the panel was measured at attempt-log frontier {base['db_max_id']} "
             f"but the log now ends at {now} — the stop-row draw moved, the "
             f"paired comparison is void. Re-run the panel.")
-    return arms, budget, schedule, unit, seed_groups(arms, suffixes)
+    groups = seed_groups(arms, suffixes)
+    weights = {"shipped": 0.0, REFERENCE: REFERENCE_WEIGHT,
+               "barrier_10x": TENX_WEIGHT}
+    for g in groups:
+        for cfg, arm in g["arms"].items():
+            ran = float(arms[arm]["metrics"]["shallow_w"])
+            require(math.isclose(ran, weights[cfg], abs_tol=1e-12),
+                    f"{arm} ran the barrier at {ran}, not the {weights[cfg]} "
+                    f"its configuration stands for")
+    return arms, budget, schedule, unit, groups
 
 
 def seed_groups(arms, suffixes):
@@ -268,15 +299,21 @@ def stop_curve(record):
             [float(r["stop_bce"]) for r in trace])
 
 
-def deltas_mnat(arm_bce, ship_bce, tail):
-    """One arm's held-out cost against the shipped arm of its OWN seed, in
+def deltas_mnat(arm_bce, ref_bce, tail):
+    """One arm's held-out cost against a reference arm of its OWN seed, in
     millinats, at the final checkpoint and as a mean over the tail checkpoints.
-    Positive = worse than shipped. Both are differences taken inside one seed,
-    where the two arms hold aside the same rows, so both are paired."""
-    final = (arm_bce[-1] - ship_bce[-1]) * 1e3
+    Positive = worse than the reference. Both are differences taken inside one
+    seed, where the two arms hold aside the same rows, so both are paired."""
+    final = (arm_bce[-1] - ref_bce[-1]) * 1e3
     tail_mean = (statistics.fmean(arm_bce[i] for i in tail)
-                 - statistics.fmean(ship_bce[i] for i in tail)) * 1e3
+                 - statistics.fmean(ref_bce[i] for i in tail)) * 1e3
     return final, tail_mean
+
+
+# Each contrast as (arm, the arm it is read against). Both are read against the
+# barrier at 0.3: `off` is the fit without it (what ships), `tenx` the fit at
+# ten times the weight.
+CONTRASTS = {"off": (BASELINE, REFERENCE), "tenx": ("barrier_10x", REFERENCE)}
 
 
 def same_sign(*series):
@@ -322,17 +359,15 @@ def measure():
 
     # Contrasts: taken inside a seed, one reading per seed, in seed order.
     contrasts = {}
-    for cfg in CONFIGS:
-        if cfg == BASELINE:
-            continue
+    for name, (cfg, ref) in CONTRASTS.items():
         finals, tails = [], []
         for g in groups:
-            _, ship_bce = curves[g["arms"][BASELINE]]
+            _, ref_bce = curves[g["arms"][ref]]
             _, arm_bce = curves[g["arms"][cfg]]
-            final, tail_mean = deltas_mnat(arm_bce, ship_bce, tail)
+            final, tail_mean = deltas_mnat(arm_bce, ref_bce, tail)
             finals.append(final)
             tails.append(tail_mean)
-        contrasts[cfg] = {
+        contrasts[name] = {
             "final": finals, "tail": tails,
             "final_mean": statistics.fmean(finals),
             "tail_mean": statistics.fmean(tails),
@@ -348,7 +383,6 @@ def measure():
         wander.append({"seed": g["seed"], "sd": statistics.stdev(tv),
                        "range": max(tv) - min(tv)})
 
-    off = contrasts["barrier_off"]
     # Whether removing the barrier costs anything held-out is a FINDING, read
     # from `barrier.off_stop_tail_cost_mnat` and its sign-agreement indicator,
     # and never an input check: an arm that fits as well without the barrier is
@@ -367,8 +401,8 @@ def measure():
         # reader re-running the panel would read a several-fold difference as a
         # discrepancy to chase rather than as the quantity behaving the way an
         # unbounded tail behaves.
-        "off_high_seed_ratio": (max(dist["barrier_off"]["high"])
-                                / max(min(dist["barrier_off"]["high"]), 1e-9)),
+        "off_high_seed_ratio": (max(dist[BASELINE]["high"])
+                                / max(min(dist[BASELINE]["high"]), 1e-9)),
         "wander_sd": statistics.fmean(w["sd"] for w in wander),
         "wander_range": statistics.fmean(w["range"] for w in wander),
         "budget": budget,
@@ -380,8 +414,8 @@ def measure():
 
 def figures():
     m = measure()
-    off_dist = m["mean_dist"]["barrier_off"]
-    off = m["contrasts"]["barrier_off"]
+    off_dist = m["mean_dist"][BASELINE]
+    off = m["contrasts"]["off"]
     over = f"averaged over the panel's {len(m['seeds'])} seeds"
     return [
         Figure("barrier.off_rating_low", off_dist["low"], ".0f",
@@ -395,13 +429,14 @@ def figures():
                f"share of slopes on the clamp with the barrier removed, {over}"),
         Figure("barrier.off_stop_tail_cost_mnat", off["tail_mean"], ".0f",
                "held-out (stop-split) cost of removing the barrier over the "
-               "last third of the budget, millinats — PAIRED against the "
-               "shipped arm of its own seed, then meaned over the seeds. The "
+               "last third of the budget, millinats — the shipped fit (no "
+               "barrier) PAIRED against the barrier-at-0.3 arm of its own "
+               "seed, then meaned over the seeds. The "
                "headline reading: it is the level the arm settled at, which a "
                "final checkpoint alone samples only once"),
         Figure("barrier.off_stop_cost_mnat", off["final_mean"], ".0f",
-               "the same paired held-out cost read at the FINAL epoch — the fit "
-               f"that would actually ship, {over}"),
+               "the same paired held-out cost read at the FINAL epoch, "
+               f"{over}"),
         Figure("barrier.off_stop_cost_sign_consistent", off["sign_consistent"],
                "d",
                "1 when every seed puts the barrier-off cost on the same side of "
@@ -415,34 +450,31 @@ def figures():
                "weight — the compression the weight is swept against. A per-fit "
                f"property, {over}"),
         Figure("barrier.tenx_stop_tail_cost_mnat",
-               m["contrasts"]["barrier_10x"]["tail_mean"], ".0f",
-               "held-out cost of TEN TIMES the barrier weight over the last "
-               "third of the budget, millinats, paired within a seed and then "
-               f"meaned, {over}. §1.7 chooses the weight by held-out sweep and "
-               f"names ten times as the failure direction, so where that arm "
-               f"lands is part of the claim: negative means the heavier barrier "
-               f"fits BETTER than what ships"),
+               m["contrasts"]["tenx"]["tail_mean"], ".0f",
+               "held-out cost of TEN TIMES the barrier weight against the "
+               "barrier at 0.3, over the last third of the budget, millinats, "
+               f"paired within a seed and then meaned, {over}. Negative means "
+               f"the heavier barrier fits BETTER"),
         Figure("barrier.tenx_stop_cost_mnat",
-               m["contrasts"]["barrier_10x"]["final_mean"], ".0f",
+               m["contrasts"]["tenx"]["final_mean"], ".0f",
                f"the same cost read at the FINAL epoch, {over}"),
         Figure("barrier.tenx_cost_sign_consistent",
-               m["contrasts"]["barrier_10x"]["sign_consistent"], "d",
+               m["contrasts"]["tenx"]["sign_consistent"], "d",
                "1 when every seed puts the ten-times cost on the same side of "
                "zero on both readings. An indicator for a fig-guard, not a span"),
-        Figure("barrier.shipped_rating_span", m["mean_dist"]["shipped"]["span"],
+        Figure("barrier.on_rating_span", m["mean_dist"][REFERENCE]["span"],
                ".1f",
-               "p0.1..p99.9 span of the derived rating as SHIPPED, the same "
-               f"per-fit property the two arms above are compared against, "
-               f"{over} — without it neither blow-out nor compression has a "
-               f"reference"),
+               "p0.1..p99.9 span of the derived rating with the barrier at "
+               "0.3 — the reference both the blow-out without it and the "
+               f"compression at ten times it are read against, {over}"),
         Figure("barrier.seeds", float(len(m["seeds"])), "d",
                "seeds every configuration of the panel runs at"),
         Figure("barrier.tenx_span_narrower_seeds",
                float(sum(t < b for t, b in zip(
                    m["dist"]["barrier_10x"]["span"],
-                   m["dist"]["shipped"]["span"]))), "d",
+                   m["dist"][REFERENCE]["span"]))), "d",
                "seeds at which the ten-times arm's p0.1..p99.9 rating span is "
-               "narrower than the shipped arm's of the same seed — the "
+               "narrower than the barrier-at-0.3 arm's of the same seed — the "
                "compression a heavier barrier is expected to cause, counted "
                "rather than read off a seed-averaged pair of spans"),
         Figure("barrier.off_rating_high_seed_ratio", m["off_high_seed_ratio"],
@@ -452,7 +484,8 @@ def figures():
                "time, while its size is not itself a reproducible quantity, "
                "which is what an unbounded tail does"),
         Figure("barrier.shipped_wander_sd_mnat", m["wander_sd"], ".1f",
-               "standard deviation of the SHIPPED arm's own held-out score "
+               "standard deviation of the SHIPPED arm's (no barrier) own "
+               "held-out score "
                "across the last third of its budget, millinats, averaged over "
                "the seeds — the panel's resolution floor. No contrast smaller "
                "than this is resolved by one arm per configuration, which is "
@@ -486,19 +519,19 @@ def main():
                   f"{d['low'][i]:>18.1f}..{d['high'][i]:<7.1f}"
                   f"{d['span'][i]:>9.1f}{d['floor_share'][i]:>18.1%}")
 
-    print("\nheld-out cost against the shipped arm OF THE SAME SEED, millinats "
-          "(positive = worse)")
+    print(f"\nheld-out cost against the {REFERENCE} arm (barrier at "
+          f"{REFERENCE_WEIGHT:g}) OF THE SAME SEED, millinats (positive = worse)")
     head = "".join(f"{f's{s} final':>12}{f's{s} tail':>12}" for s in seeds)
     print(f"{'arm':>14}{head}{'mean final':>13}{'mean tail':>12}{'signs':>9}")
-    for cfg, c in m["contrasts"].items():
+    for name, c in m["contrasts"].items():
+        arm = CONTRASTS[name][0]
         cells = "".join(f"{f:>12.2f}{t:>12.2f}"
                         for f, t in zip(c["final"], c["tail"]))
-        print(f"{cfg:>14}{cells}{c['final_mean']:>13.2f}{c['tail_mean']:>12.2f}"
+        print(f"{arm:>14}{cells}{c['final_mean']:>13.2f}{c['tail_mean']:>12.2f}"
               f"{('agree' if c['sign_consistent'] else 'DIFFER'):>9}")
     print("  'signs' agree only where every seed lands on the same side of zero "
           "on both readings.")
-    print("  Both rows are figures: the 10x arm's fit is part of the "
-          "sweep the weight was chosen by.")
+    print("  'shipped' is the fit without the barrier — what production runs.")
 
     print(f"\nthe panel's resolution floor: the shipped arm's own held-out "
           f"spread over epochs {lo}..{hi}")
