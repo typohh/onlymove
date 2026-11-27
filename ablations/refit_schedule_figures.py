@@ -28,19 +28,21 @@ up anything that generalizes. The row arms are read for one thing only: the band
 a run wanders inside at its end, which is the trainer's own convergence signal
 and the reason a patience rule cannot be trusted to pick an epoch.
 
-THE BUDGET IS A WINDOW, NOT A POINT. Cosine budgets at or above the shipping one
-are walked upward while each stays level with it; the walk stops at the first
-budget whose runs land worse than the shipping budget's by more than the spread
-already accumulated, and that budget is the OVERFIT one. What the window shows is
-a plateau — a range of budgets that agree, which is what makes the cheapest of
-them a defensible choice rather than the argmax of a noisy curve.
+THE BUDGET IS A SWEEP, READ FOR WHETHER IT IS FLAT. The cosine budgets above the
+matched-epochs one (the constant baseline's budget, where a decay has done half
+the optimization and is compared only to show that) are the budget sweep. Each
+is paired against the shipping budget seed by seed — one seed is one
+initialization at the one pinned draw, so the arms inside it differ in the
+budget alone — and the question is whether the held-out level depends on the
+budget at all across that range. It is answered by a two-way analysis of the
+sweep's levels (budget x seed, additive), which sets the spread between the
+budgets' means against the run-to-run residual left once each seed's own offset
+is removed: a sweep whose budgets differ by no more than that residual predicts
+is flat, and the shipping budget is then kept rather than selected by it. The
+largest paired gain any swept budget has over the shipping one is reported
+beside it, signed, so a budget that does beat the shipping one shows up as a
+positive figure whether or not the sweep as a whole resolves.
 
-WHY THE DECAY MAKES OVERFITTING PERMANENT. Under a constant rate a run that has
-gone too far keeps moving and can wander back; the decay freezes the fit wherever
-it stands as the rate reaches zero, so a budget long enough for the held-out
-score to have turned locks in whatever it had reached by then. That is what the
-overfit budget's climb figure measures — how far above its own held-out minimum a
-run finishes — and it is why the window is bounded from above rather than open.
 The learning-rate INTEGRAL, in constant-rate epochs, is what makes the two
 schedules' budgets comparable at all: a cosine to zero delivers about half its
 epoch count, so equal epochs are not equal optimization in either direction.
@@ -80,6 +82,9 @@ SCHEDULES = ("constant", "cosine")
 # checkpoint trace: what ships is the last epoch, so the level describes the end
 # of the run rather than its closing stretch.
 LEVEL_TAIL_FRAC = 0.02
+# The sweep is read as flat when the two-way analysis's budget effect does not
+# clear this level.
+FLAT_P = 0.05
 # Where the "which epoch was it cut at" probe reads, as a fraction of the budget.
 EPOCH_DRAW_FRAC = 0.8
 # The within-run band the row arms report is peak-to-peak over the closing third
@@ -230,9 +235,17 @@ def summarize(group):
     require(len(work) == 1,
             f"the arms {sorted(levels)} delivered different learning-rate "
             f"integrals {sorted(work)} — they are not one configuration")
+    by_seed = {}
+    for arm, rec in group:
+        seed = rec["config"].get("seed", 0)
+        require(seed not in by_seed,
+                f"two arms of one configuration run seed {seed} — a paired "
+                f"contrast needs one arm per seed")
+        by_seed[seed] = levels[arm]
     return {
         "arms": sorted(levels),
         "n": len(levels),
+        "by_seed": by_seed,
         "epochs": {rec["metrics"]["epochs"] for _, rec in group}.pop(),
         "work": work.pop(),
         "levels": list(levels.values()),
@@ -318,30 +331,60 @@ def measure():
             f"{cosine_budgets}")
     shipped = prob[("cosine", ships)]
 
-    # THE WINDOW, grown upward from the shipping budget. Each next budget is
-    # admitted while it stays level with the shipping one, judged against the
-    # spread the window has accumulated so far — the same yardstick a paired
-    # contrast would be read against. The first budget that fails is the
-    # OVERFIT one, and the walk stops there rather than skipping it: what is
-    # being established is a contiguous plateau, not a set of budgets that
-    # happen to pass.
-    window = [shipped]
-    overfit = None
-    for budget in [b for b in cosine_budgets if b > ships]:
-        sd, _ = pooled_sd(window)
-        if 1e3 * (prob[("cosine", budget)]["level"] - shipped["level"]) > sd:
-            overfit = prob[("cosine", budget)]
-            break
-        window.append(prob[("cosine", budget)])
-    require(overfit is not None,
-            "no cosine budget in the panel is worse than the shipping one — the "
-            "sweep ends at a boundary rather than at a turn, so the window has "
-            "no upper bound and the budget cannot be defended as bounded above. "
-            "Extend the panel to a longer budget")
-    window_sd, window_df = pooled_sd(window)
-    window_level = statistics.fmean(x for g in window for x in g["levels"])
+    # THE BUDGET SWEEP: every cosine budget above the matched-epochs one. The
+    # shipping budget has to sit inside it with budgets on BOTH sides, or the
+    # sweep says nothing about lengthening or shortening it.
+    sweep_budgets = [b for b in cosine_budgets if b > baseline_budget]
+    require(any(b > ships for b in sweep_budgets),
+            f"no cosine budget above the shipping {ships} — the sweep cannot "
+            f"say what lengthening the budget does")
+    require(any(b < ships for b in sweep_budgets),
+            f"no cosine budget between the matched-epochs {baseline_budget} and "
+            f"the shipping {ships} — the sweep cannot say what shortening it "
+            f"does")
+    sweep = [prob[("cosine", b)] for b in sweep_budgets]
+    seeds = sorted(shipped["by_seed"])
+    for g in sweep:
+        require(sorted(g["by_seed"]) == seeds,
+                f"cosine@{g['epochs']} runs seeds {sorted(g['by_seed'])}, the "
+                f"shipping budget {seeds} — the budgets are not paired")
+    require(len(seeds) >= 2, "a paired contrast needs at least two seeds")
 
     from scipy import stats as scipy_stats
+    contrasts = {}
+    for g in sweep:
+        if g is shipped:
+            continue
+        # positive = this budget predicts better than the shipping one
+        gains = [1e3 * (shipped["by_seed"][s] - g["by_seed"][s]) for s in seeds]
+        t = scipy_stats.ttest_1samp(gains, 0.0)
+        contrasts[g["epochs"]] = {
+            "gains": gains,
+            "gain": statistics.fmean(gains),
+            "p": float(t.pvalue),
+            "better": sum(x > 0 for x in gains),
+        }
+    best_budget = max(contrasts, key=lambda b: contrasts[b]["gain"])
+
+    # Two-way additive analysis, budget x seed: the budget effect against the
+    # residual once each seed's offset is removed — the run-to-run spread the
+    # paired contrasts are read against.
+    nb, ns = len(sweep), len(seeds)
+    grid = [[1e3 * g["by_seed"][s] for s in seeds] for g in sweep]
+    grand = statistics.fmean(x for row in grid for x in row)
+    b_mean = [statistics.fmean(row) for row in grid]
+    s_mean = [statistics.fmean(grid[i][j] for i in range(nb))
+              for j in range(ns)]
+    ss_b = ns * sum((m - grand) ** 2 for m in b_mean)
+    ss_r = sum((grid[i][j] - b_mean[i] - s_mean[j] + grand) ** 2
+               for i in range(nb) for j in range(ns))
+    df_b, df_r = nb - 1, (nb - 1) * (ns - 1)
+    resid_sd = math.sqrt(ss_r / df_r)
+    budget_f = (ss_b / df_b) / (ss_r / df_r)
+    budget_p = float(scipy_stats.f.sf(budget_f, df_b, df_r))
+
+    window_sd, window_df = pooled_sd(sweep)
+    window_level = statistics.fmean(x for g in sweep for x in g["levels"])
     f_stat = (baseline["sd_mnat"] / window_sd) ** 2
     f_p = float(scipy_stats.f.sf(f_stat, baseline["n"] - 1, window_df))
 
@@ -364,12 +407,19 @@ def measure():
         "cosine_budgets": cosine_budgets,
         "ships": ships,
         "shipped": shipped,
-        "window": window,
+        "sweep": sweep,
+        "seeds": seeds,
+        "contrasts": contrasts,
+        "best_budget": best_budget,
+        "budget_range_mnat": max(b_mean) - min(b_mean),
+        "resid_sd": resid_sd,
+        "budget_f": budget_f,
+        "budget_p": budget_p,
+        "budget_df": (df_b, df_r),
         "window_level": window_level,
         "window_sd": window_sd,
         "window_df": window_df,
-        "window_n": sum(g["n"] for g in window),
-        "overfit": overfit,
+        "window_n": sum(g["n"] for g in sweep),
         "sd_ratio": baseline["sd_mnat"] / window_sd,
         "f_stat": f_stat,
         "f_p": f_p,
@@ -382,16 +432,15 @@ def measure():
 
 def figures():
     m = measure()
-    base, ship, win, over = (m["baseline"], m["shipped"], m["window"],
-                             m["overfit"])
-    lo, hi = win[0]["epochs"], win[-1]["epochs"]
+    base, ship, sweep = m["baseline"], m["shipped"], m["sweep"]
+    best = m["contrasts"][m["best_budget"]]
     cos_note = ("at the shipping budget's own row-unit arms"
                 if m["row_cos_budget"] == m["ships"] else
                 f"at the {m['row_cos_budget']}-epoch row-unit arms, the only "
                 f"cosine budget the row unit carries")
     return [
         Figure("schedule.constant_initializations", base["n"], "d",
-               f"runs of the retired constant schedule at {m['baseline_budget']} "
+               f"runs of the constant schedule at {m['baseline_budget']} "
                f"epochs behind the reference level, all on held-out problems at "
                f"one pinned draw, differing only in the seed"),
         Figure("schedule.constant_level_sd_mnat", base["sd_mnat"], ".1f",
@@ -407,8 +456,8 @@ def figures():
                1e3 * (m["baseline_long"]["level"] - base["level"]), "+.1f",
                f"final level of the constant schedule run to {m['ships']} epochs "
                f"minus its own {m['baseline_budget']}-epoch level, held-out "
-               f"problems, millinats — positive means the undecayed fit also "
-               f"gets worse when given the longer budget"),
+               f"problems, millinats — positive means the undecayed fit gets "
+               f"worse when given the longer budget"),
         Figure("schedule.shipped_budget", m["ships"], "d",
                "the cosine epoch budget production trains, read from "
                "pipeline.train_mirt and required to be an arm of this panel"),
@@ -420,42 +469,58 @@ def figures():
         Figure("schedule.window_level_cost_mnat",
                1e3 * (m["window_level"] - base["level"]), "+.1f",
                "the same comparison pooled over every cosine budget in the "
-               "plateau window, millinats"),
+               "budget sweep, millinats"),
         Figure("schedule.window_level_sd_mnat", m["window_sd"], ".1f",
-               "run-to-run sd inside that window, pooled about each budget's "
-               "own mean, millinats — the spread a paired contrast under the "
+               "run-to-run sd inside the budget sweep, pooled about each "
+               "budget's own mean, millinats — the spread one run of the "
                "shipped schedule is read against"),
         Figure("schedule.sd_ratio", m["sd_ratio"], ".2f",
-               "constant-schedule run-to-run sd over the window's, both on "
+               "constant-schedule run-to-run sd over the sweep's, both on "
                "held-out problems: how much of the fit's wander the decay takes "
                "out of the RESULT rather than out of one run's tail"),
         Figure("schedule.sd_ratio_p", m["f_p"], ".2f",
                f"one-sided F-test p that the constant spread exceeds the "
-               f"window's, at {base['n'] - 1} and {m['window_df']} degrees of "
+               f"sweep's, at {base['n'] - 1} and {m['window_df']} degrees of "
                f"freedom — the honest reading of a variance ratio from this few "
                f"runs"),
-        Figure("schedule.window_lo_budget", lo, "d",
-               "lowest cosine budget in the plateau window, which is the "
-               "shipping budget by construction"),
-        Figure("schedule.window_hi_budget", hi, "d",
-               "highest cosine budget still level with the shipping one: the "
-               "walk upward stops before the first budget that is worse by more "
-               "than the window's own spread"),
-        Figure("schedule.overfit_budget", over["epochs"], "d",
-               "smallest cosine budget whose final level is worse than the "
-               "shipping budget's by more than the window's run-to-run sd — the "
-               "definition of the window's upper bound, not a separate test"),
-        Figure("schedule.overfit_level_cost_mnat",
-               1e3 * (over["level"] - ship["level"]), "+.1f",
-               "that budget's final level minus the shipping budget's, held-out "
-               "problems, millinats"),
-        Figure("schedule.overfit_max_climb_mnat", over["max_climb_mnat"], ".1f",
-               "over that budget's runs, the largest (final level - the run's "
-               "own held-out minimum), millinats: how far past its best point a "
-               "run finishes, which the decay to zero makes permanent"),
-        Figure("schedule.overfit_work_epochs", over["work"], ".0f",
-               "that budget's learning-rate integral in constant-rate epochs — "
-               "the optimization it actually delivered, not its epoch count"),
+        Figure("schedule.sweep_lo_budget", sweep[0]["epochs"], "d",
+               "shortest cosine budget in the budget sweep — the sweep is every "
+               "cosine budget above the matched-epochs one"),
+        Figure("schedule.sweep_hi_budget", sweep[-1]["epochs"], "d",
+               "longest cosine budget in the budget sweep"),
+        Figure("schedule.sweep_hi_work_epochs", sweep[-1]["work"], ".0f",
+               "that longest budget's learning-rate integral in constant-rate "
+               "epochs — the optimization it delivered, not its epoch count"),
+        Figure("schedule.sweep_seeds", len(m["seeds"]), "d",
+               "seeds every budget of the sweep runs at, one pinned draw, so "
+               "each budget is paired against the shipping one seed by seed"),
+        Figure("schedule.budget_best_gain_mnat", best["gain"], "+.1f",
+               "the LARGEST paired gain any swept budget has over the shipping "
+               "one — shipping level minus that budget's, per seed, meaned — "
+               "millinats; positive means some budget predicts held-out "
+               "problems better than the one that ships"),
+        Figure("schedule.budget_best_gain_budget", m["best_budget"], "d",
+               "the budget that gain belongs to"),
+        Figure("schedule.budget_best_gain_p", best["p"], ".2f",
+               "two-sided paired t-test p for that gain"),
+        Figure("schedule.budget_level_range_mnat", m["budget_range_mnat"],
+               ".1f",
+               "highest minus lowest budget mean across the sweep, held-out "
+               "problems, millinats — how far apart the budgets land"),
+        Figure("schedule.budget_resid_sd_mnat", m["resid_sd"], ".1f",
+               "run-to-run residual sd of the sweep once each budget's and each "
+               "seed's own offset is removed (two-way additive analysis), "
+               "millinats — the noise the budget differences are set against"),
+        Figure("schedule.budget_effect_p", m["budget_p"], ".2f",
+               f"F-test p of the budget effect in that two-way analysis, at "
+               f"{m['budget_df'][0]} and {m['budget_df'][1]} degrees of freedom "
+               f"— above the flatness level means the budgets do not separate"),
+        Figure("schedule.budget_flat", 1 if m["budget_p"] > FLAT_P else 0, "d",
+               f"1 when the budget effect's p exceeds {FLAT_P} — the held-out "
+               f"level is flat across the sweep within the run-to-run spread "
+               f"and the shipping budget is kept rather than selected by it; 0 "
+               f"when the budgets separate. An indicator for a fig-guard, not "
+               f"a span"),
         Figure("schedule.shipped_work_epochs", ship["work"], ".0f",
                "the shipping budget's learning-rate integral in constant-rate "
                "epochs"),
@@ -466,9 +531,9 @@ def figures():
                "ratio rather than timing a run"),
         Figure("schedule.within_run_range_constant_mnat",
                m["row_band_constant"], ".1f",
-               "the band a run wanders inside at its end under the retired "
-               "CONSTANT rate: peak-to-peak of its held-out-ROW score over the "
-               "last third of the budget, millinats, averaged over runs"),
+               "the band a run wanders inside at its end under a CONSTANT "
+               "rate: peak-to-peak of its held-out-ROW score over the last "
+               "third of the budget, millinats, averaged over runs"),
         Figure("schedule.within_run_range_cosine_mnat", m["row_band_cosine"],
                ".1f",
                f"the same band under the cosine decay to zero, {cos_note} — far "
@@ -485,8 +550,8 @@ def figures():
 
 def main():
     m = measure()
-    base, ship, over = m["baseline"], m["shipped"], m["overfit"]
-    win_budgets = [g["epochs"] for g in m["window"]]
+    base, ship = m["baseline"], m["shipped"]
+    sweep_budgets = [g["epochs"] for g in m["sweep"]]
 
     print("\n=== held-out PROBLEMS — the unit the level is judged on ===")
     print(f"level = mean held-out score over the last {LEVEL_TAIL_FRAC:.0%} of "
@@ -501,10 +566,8 @@ def main():
                 role.append("baseline")
             if g is ship:
                 role.append("SHIPS")
-            if budget in win_budgets and sched == "cosine":
-                role.append("window")
-            if g is over:
-                role.append("overfit")
+            if budget in sweep_budgets and sched == "cosine":
+                role.append("sweep")
             print(f"{sched:<10}{budget:>8}{g['n']:>4}{g['work']:>7}"
                   f"{g['level']:>10.5f}{g['sd_mnat']:>7.2f}"
                   f"{1e3 * (g['level'] - base['level']):>+9.2f}   "
@@ -513,44 +576,48 @@ def main():
           "zero delivers about\n  half its epoch count, so equal epochs is NOT "
           "equal optimization. sd and 'vs base' are millinats.")
 
-    print(f"\n=== the window: cosine budgets level with the shipping one "
-          f"({m['ships']}) ===")
-    print(f"{'quantity':<34}{'value':>12}")
+    print(f"\n=== the budget sweep, paired against the shipping {m['ships']} "
+          f"(seeds {m['seeds']}) ===")
+    print(f"{'budget':>8}{'work':>7}  {'per-seed gain (mnat)':<26}{'mean':>7}"
+          f"{'p':>7}{'better':>8}")
+    for g in m["sweep"]:
+        if g is ship:
+            print(f"{g['epochs']:>8}{g['work']:>7}  {'(ships)':<26}")
+            continue
+        c = m["contrasts"][g["epochs"]]
+        per = " ".join(f"{x:+.2f}" for x in c["gains"])
+        print(f"{g['epochs']:>8}{g['work']:>7}  {per:<26}{c['gain']:>+7.2f}"
+              f"{c['p']:>7.3f}{c['better']:>5}/{len(m['seeds'])}")
+    print("  gain = shipping level minus this budget's on the same seed; "
+          "positive = this budget is better")
+    print(f"{'quantity':<38}{'value':>16}")
     for label, value in (
-            (f"window {win_budgets[0]}..{win_budgets[-1]}, runs",
+            ("largest gain over the shipping budget",
+             f"{m['contrasts'][m['best_budget']]['gain']:+.2f} mnat "
+             f"@{m['best_budget']}"),
+            ("range of budget means", f"{m['budget_range_mnat']:.2f} mnat"),
+            ("two-way residual sd", f"{m['resid_sd']:.2f} mnat"),
+            ("budget effect",
+             f"F={m['budget_f']:.2f}, p={m['budget_p']:.3f} "
+             f"(df {m['budget_df'][0]},{m['budget_df'][1]})"),
+            ("flat within the run-to-run spread",
+             "YES" if m["budget_p"] > FLAT_P else "NO"),
+            (f"sweep {sweep_budgets[0]}..{sweep_budgets[-1]}, runs",
              f"{m['window_n']:d}"),
-            ("pooled level", f"{m['window_level']:.5f}"),
-            (f"vs constant@{m['baseline_budget']}",
+            (f"pooled level vs constant@{m['baseline_budget']}",
              f"{1e3 * (m['window_level'] - base['level']):+.2f} mnat"),
             ("pooled run-to-run sd",
              f"{m['window_sd']:.2f} mnat (df {m['window_df']})"),
             (f"constant@{m['baseline_budget']} run-to-run sd",
              f"{base['sd_mnat']:.2f} mnat (df {base['n'] - 1})"),
-            ("sd ratio constant/window", f"{m['sd_ratio']:.2f}"),
-            ("one-sided F-test",
-             f"F={m['f_stat']:.2f}, p={m['f_p']:.3f}"),
+            ("sd ratio constant/sweep", f"{m['sd_ratio']:.2f}"),
+            ("one-sided F-test", f"F={m['f_stat']:.2f}, p={m['f_p']:.3f}"),
             ("shipping budget wall clock",
              f"{ship['elapsed_s'] / base['elapsed_s']:.2f}x the baseline"),
-    ):
-        print(f"{label:<34}{value:>12}")
-
-    print(f"\n=== the upper bound: cosine@{over['epochs']} ===")
-    print(f"{'quantity':<34}{'value':>12}")
-    for label, value in (
-            (f"level vs shipping@{m['ships']}",
-             f"{1e3 * (over['level'] - ship['level']):+.2f} mnat"),
-            ("work delivered",
-             f"{over['work']:.0f} vs {ship['work']:.0f} epochs"),
-            ("max climb above own minimum",
-             f"{over['max_climb_mnat']:.2f} mnat"),
             (f"constant@{m['ships']} vs constant@{m['baseline_budget']}",
              f"{1e3 * (m['baseline_long']['level'] - base['level']):+.2f} mnat"),
     ):
-        print(f"{label:<34}{value:>12}")
-    print("  the decay freezes the fit as the rate reaches zero, so a budget "
-          "past the turn ships\n  the overfit rather than wandering back out of "
-          "it — and the constant schedule overfits\n  its own longer budget too, "
-          "so the turn is the budget and not the schedule.")
+        print(f"{label:<38}{value:>16}")
 
     print(f"\n=== held-out ROWS — the trainer's own convergence signal ===")
     print(f"{'schedule':<10}{'budget':>8}{'closing-third p2p':>20}")
@@ -564,8 +631,8 @@ def main():
     print(f"\n  a constant run's own end wanders "
           f"{m['row_band_constant'] / m['row_band_cosine']:.1f}x wider than a "
           f"decayed one's, but what licenses the\n  budget decision is the "
-          f"PROBLEM-unit table above: level parity across a window of budgets,\n"
-          f"  bounded above by a turn the decay makes permanent.")
+          f"PROBLEM-unit sweep above, read for whether the level depends on the "
+          f"budget at all.")
 
 
 if __name__ == "__main__":
