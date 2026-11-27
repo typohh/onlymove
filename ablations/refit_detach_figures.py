@@ -4,7 +4,8 @@
 taught fit WITHOUT a mutual penalty, called `shipped` in its manifest and its
 figure keys — against the same fit with one term's path into the trunk closed
 (the teaching pull, the rating-orthogonality penalty, both), plus that fit
-carrying a detached mutual penalty, and a free fit under an anisotropic ridge.
+carrying a detached mutual penalty, the same penalty with its path into the
+trunk open, and a free fit under an anisotropic ridge.
 The mutual arm is what ships; the panel is defined against the fit without it,
 so its `shipped` arms declare `{}` and cannot be re-run under a baseline that
 carries the term without the manifest first pinning `ortho_axes 0`.
@@ -34,6 +35,11 @@ and how many distinct directions they span.
   detach.<cfg>_basis_mean           cross-seed matched-axis agreement
   detach.<cfg>_effective_dim        distinct directions among the K axes
   detach.<cfg>_max_within_r         the fit's most correlated pair of axes
+  detach.undetach_gain_mnat         the detached mutual arm's level minus the
+  detach.undetach_gain_ci_mnat      undetached one's, paired per seed; positive
+  detach.undetach_gain_p            = letting the mutual term reach the trunk
+  detach.undetach_seeds_better      predicts better than the arrangement that
+  detach.undetach_rating_gain_mnat  ships; the last with the axis term zeroed
   detach.aniso_*                    basis_mean / basis_min / effective_dim /
                                     max_within_r / level_sd_mnat for the
                                     anisotropic free fit
@@ -82,7 +88,10 @@ CONFIGS = {
     "ortho_detach": ("ortho_detach_s{}", {"ortho_detach": True}),
     "both_detach": ("both_detach_s{}", {"teach_detach": True, "ortho_detach": True}),
     "mutual": ("mutual_s{}", {"ortho_axes_detach": True}),
+    "mutual_trunk": ("mutual_trunk_s{}", {}),
 }
+# The configurations that carry the mutual term, at one weight between them.
+MUTUAL_CFGS = ("mutual", "mutual_trunk")
 ANISO = ("aniso_s{}", {"v_ridge_ladder": None})   # any ratio above one
 CFG_NOUN = {
     "shipped": "the taught fit without a mutual penalty (the panel's baseline)",
@@ -90,6 +99,8 @@ CFG_NOUN = {
     "ortho_detach": "the rating-orthogonality penalty detached from the trunk",
     "both_detach": "both detached",
     "mutual": "the taught fit plus a detached mutual-orthogonality penalty",
+    "mutual_trunk": "the taught fit plus the mutual-orthogonality penalty "
+                    "reaching the trunk",
 }
 
 
@@ -147,7 +158,7 @@ def load_panel():
                     continue
                 require(bool(m.get(k, False)) == bool(expect.get(k, False)),
                         f"{pat.format(s)} records {k}={m.get(k)}")
-            require((m.get("ortho_axes", 0.0) > 0) == (cfg == "mutual"),
+            require((m.get("ortho_axes", 0.0) > 0) == (cfg in MUTUAL_CFGS),
                     f"{pat.format(s)} records a mutual weight of "
                     f"{m.get('ortho_axes')} — this panel is defined against "
                     f"the taught fit WITHOUT the term; under a baseline that "
@@ -157,8 +168,8 @@ def load_panel():
                     f"{pat.format(s)} carries an anisotropic ridge")
             require(int(m.get("lr_warmup_epochs", 0)) == 0,
                     f"{pat.format(s)} ran a ramp")
-    mutual_w = {arms[CONFIGS["mutual"][0].format(s)]["metrics"]["ortho_axes"]
-                for s in SEEDS}
+    mutual_w = {arms[CONFIGS[cfg][0].format(s)]["metrics"]["ortho_axes"]
+                for cfg in MUTUAL_CFGS for s in SEEDS}
     require(len(mutual_w) == 1, f"the mutual arms ran different weights {mutual_w}")
     ladders = set()
     for s in ANISO_SEEDS:
@@ -233,6 +244,16 @@ def measure():
             c["gain"], c["gain_ci"], c["gain_p"], c["seeds_better"] = paired_stats(gains)
             c["rating_gain"] = paired_stats(rgains)[0]
         per[cfg] = c
+    # The detachment against its alternative: the two mutual arms differ only
+    # in whether the term's gradient reaches the trunk.
+    det, und = names["mutual"], names["mutual_trunk"]
+    u_gains = [1e3 * (per["mutual"]["levels"][s] - per["mutual_trunk"]["levels"][s])
+               for s in SEEDS]
+    u_rgains = [1e3 * (arms[det[s]]["metrics"]["stop_bce_no_axes"]
+                       - arms[und[s]]["metrics"]["stop_bce_no_axes"]) for s in SEEDS]
+    undetach = dict(zip(("gain", "gain_ci", "gain_p", "seeds_better"),
+                        paired_stats(u_gains)))
+    undetach.update({"gains": u_gains, "rating_gain": paired_stats(u_rgains)[0]})
     an_lv = [level(arms[a]["metrics"]) for a in names["aniso"]]
     aniso = identity(names["aniso"])
     aniso.update({"level": statistics.fmean(an_lv),
@@ -240,7 +261,7 @@ def measure():
 
     ss = sum((x - per[c]["level"]) ** 2 for c in CONFIGS for x in per[c]["levels"].values())
     pooled = 1e3 * math.sqrt(ss / (len(CONFIGS) * (len(SEEDS) - 1)))
-    return {"per": per, "aniso": aniso, "budget": budget, "schedule": schedule,
+    return {"per": per, "aniso": aniso, "undetach": undetach, "budget": budget, "schedule": schedule,
             "mutual_w": mutual_w, "ladder": ladder, "gpu": gpu, "keys": len(keys),
             "pooled_sd": pooled}
 
@@ -296,6 +317,24 @@ def figures():
                    "the same paired gain with the axis term zeroed — the "
                    "rating's share"),
         ]
+    u = m["undetach"]
+    figs += [
+        Figure("detach.undetach_gain_mnat", u["gain"], "+.1f",
+               "the detached mutual arm's held-out-problem level minus the "
+               "undetached one's, paired per seed and averaged, millinats; "
+               "positive = letting the mutual term reach the trunk predicts "
+               "better than the detached arrangement"),
+        Figure("detach.undetach_gain_ci_mnat", u["gain_ci"], ".1f",
+               "half-width of that gain's 95% t-interval, millinats"),
+        Figure("detach.undetach_gain_p", u["gain_p"], ".3f",
+               "two-sided paired t-test p for that gain"),
+        Figure("detach.undetach_seeds_better", u["seeds_better"], "d",
+               f"of {len(SEEDS)} seeds, how many the undetached mutual arm "
+               f"beats the detached one on"),
+        Figure("detach.undetach_rating_gain_mnat", u["rating_gain"], "+.1f",
+               "the same paired gain with the axis term zeroed — the "
+               "rating's share"),
+    ]
     a = m["aniso"]
     figs += [
         Figure("detach.aniso_basis_mean", a["basis_mean"], ".2f",
@@ -334,6 +373,11 @@ def main():
     for cfg, c in m["per"].items():
         if cfg != "shipped":
             print(f"  {cfg:<14}" + " ".join(f"{g:+.2f}" for g in c["gains"]))
+    u = m["undetach"]
+    print(f"\nundetached vs detached mutual (mnat, + = undetached better): "
+          f"{u['gain']:+.2f} ±{u['gain_ci']:.2f}, p {u['gain_p']:.3f}, "
+          f"{u['seeds_better']}/{len(SEEDS)} seeds, rating share "
+          f"{u['rating_gain']:+.2f}\n  " + " ".join(f"{g:+.2f}" for g in u["gains"]))
     a = m["aniso"]
     print(f"\naniso (free fit, ridge ladder {m['ladder']}): level "
           f"{a['level']:.4f} sd {a['level_sd_mnat']:.1f} | cross-seed basis "
