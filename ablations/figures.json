@@ -13188,6 +13188,104 @@
         "data_version": "e91fce3f9a694b22"
       }
     },
+    "streak.accounts": {
+      "value": 32,
+      "fmt": "d",
+      "text": "32",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "simulated new accounts, every answer correct, split evenly over the two board sizes",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.ranks_per_win_5k": {
+      "value": 1.0333762676417075,
+      "fmt": ".2f",
+      "text": "1.03",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "ranks the shown rank gains per win from the cold start to 5k, median over the accounts",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.served_gap_5k": {
+      "value": 7.320789989930853,
+      "fmt": ".1f",
+      "text": "7.3",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "ranks the problem served at the win that reaches 5k sits above the shown rank, median over the accounts",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.start_kyu": {
+      "value": 17,
+      "fmt": "d",
+      "text": "17",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "the kyu band a brand-new account is shown in (its cold-start shown rank, as a kyu number)",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.wins_5k": {
+      "value": 12.0,
+      "fmt": ".0f",
+      "text": "12",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "consecutive correct answers from an empty history until the shown rank first reaches 5k, median over the simulated accounts",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.wins_5k_hi": {
+      "value": 13,
+      "fmt": "d",
+      "text": "13",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "the most of those accounts took to reach 5k",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
+    "streak.wins_5k_lo": {
+      "value": 11,
+      "fmt": "d",
+      "text": "11",
+      "producer": "ablations.streak_climb_figures",
+      "tier": "about",
+      "note": "the fewest of those accounts took to reach 5k",
+      "measured": {
+        "at": "2026-11-27T11:26:50Z",
+        "git": "6307dd344+dirty",
+        "db_max_id": 753012,
+        "data_version": "e91fce3f9a694b22"
+      }
+    },
     "swing.pass_only_baseline": {
       "value": 26,
       "fmt": "d",
