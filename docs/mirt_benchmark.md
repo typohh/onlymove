@@ -156,9 +156,9 @@ Panels `barrier`, `lr`, `penalty`, `levels`, `seeds`, `blocks`, `stopping`, `slo
 
 Reproduction: `./.venv/bin/python3 -m ablations.refit_<panel>_figures` for each panel above.
 
-## SOLVE TIME STAYS OUT OF THE FIT — MEASURED-REJECTED, DON'T RE-ATTEMPT — MEASURED 2026-11-29
+## SOLVE TIME STAYS OUT OF THE FIT — NO ARM BEAT THE PLAIN FIT — MEASURED 2026-11-29
 
-**The rank mapping scores each attempt against a clock (the time credit, `utils/rating/time_credit.py`; `methodology.md` §1.12). Putting the same information into the rating fit was tried three ways, and each loses.** None of this is a panel: `train_mirt.run()` has no knob for any of it, the arms ran from a copy of the trainer with the one change stated, and the figures are recorded as the reason no knob was added.
+**The rank mapping scores each attempt against a clock (the time credit, `utils/rating/time_credit.py`; `methodology.md` §1.12). Putting solve time into the rating fit was tried five ways. None beat the plain fit, and once a placebo arm sets the noise (below) most of the differences are inside it — so the standing result is that nothing measured supports time in the fit, not that each form was shown to hurt.** None of this is a panel: `train_mirt.run()` has no knob for any of it, the arms ran from a copy of the trainer with the one change stated, and the figures are recorded as the reason no knob was added.
 
 **Credits as the training targets.** The real rows' training targets were replaced by the time credit at strength 0.1 (clock from the shipped ratings, a recorded time counted up to 180 s); held rows, calibration and every held score stayed win/loss, so the arms are paired by seed on identical held rows. Through the unchanged code path the binary arm reproduces the shipped fit (0.48981 at seed 0).
 
@@ -169,7 +169,7 @@ seed   binary   credits  difference                      credits − binary, sum
 1      0.48924  0.49239  +3.2 mnat                       +31.5 [ +0.8, +63.8]
 ```
 
-The rank-map column is `map_rating_to_rank`'s own fit cross-validated on each arm's problem parameters (5 folds by user, 4 repetitions, paired by anchor, user bootstrap), the anchors rated under the time credit at 0.075 in both arms; under the median-time model it reads +56.0 and +33.8. **Two seeds of the binary arm differ by +50.9 on that column**, about the size of the whole time credit, and the seed-0 pair leans on a declaration screen taken against the shipped fit, which is that seed — so the rank-map column carries the sign and the held-row loss carries the size.
+The rank-map column is `map_rating_to_rank`'s own fit cross-validated on each arm's problem parameters (5 folds by user, 4 repetitions, paired by anchor, user bootstrap), the anchors rated under the time credit at 0.075 in both arms; under the median-time model it reads +56.0 and +33.8. **Two seeds of the binary arm differ by +50.9 on that column**, about the size of the whole time credit, and the seed-0 pair leans on a declaration screen taken against the shipped fit, which is that seed — so neither column resolves this arm alone, and the placebo below is what they are read against.
 
 **A per-attempt time term on ability, learned by the outcome loss.** With the shipped problem parameters frozen and each of 892 users' abilities free (466,905 timed first-time attempts, a third held aside), the attempt's problem rating was read as rating + α · z, z the log10 ratio of time taken to the clock.
 
@@ -184,6 +184,24 @@ The rank-map column is `map_rating_to_rank`'s own fit cross-validated on each ar
 The loss takes the sign the declared ranks reject: within a player a slow attempt is a hard one (attempts slower than the clock succeed 75.6% of the time, faster ones 81.9%), so it rates a player one standard deviation slower 0.18 rating HIGHER (ability sd 0.78). Its gain exists only given the scored attempt's own time. Rated with α = +0.67 the anchors cost the rank map +401.6 nats against the median-time model, against +45.7 with no adjustment and −24.2 [−42.4, −5.9] at the rank map's own −0.36.
 
 **A strength learned on the target side.** Fitting the credit's strength by the cross-entropy against credited targets drives it to zero from any start, because that loss includes the targets' own entropy, which only plain outcomes minimize. Removing the entropy (the divergence alone) gives an interior value, 0.61, at which held win/loss prediction is worst of all (+34 mnat after recalibration).
+
+**Session pace and the attempt's deviation from it, as two learned terms.** A slow attempt means two opposite things: a player taking more care succeeds more, and a player stuck on a problem takes longer and fails more. Only the first is roughly constant across neighbouring attempts, so the time was split: the SESSION's pace (the mean z of the session's other timed attempts, less the player's own mean; a session is a run of first-time attempts with gaps under 30 minutes holding five or more timed ones) and the attempt's deviation from that pace, each with a learned coefficient on ability. On the frozen-parameter fit the two take opposite signs (session −0.21, deviation +0.79; session alone −0.40, near the rank map's own −0.36) and predict a held session's outcomes 8.9 mnat better than no time term, against 7.2 for one undivided term — but 0.3 mnat from the session term alone and nothing from the pace known before the attempt. In the trainer (433,718 of 539,517 rows carry the terms; shipped outputs and the held-row calibration computed with the terms zeroed, which is the prediction at the player's usual pace):
+
+```
+                                        seed 0                          seed 1
+arm                                     coefficients   held loss        coefficients   held loss
+binary (shipped)                        —              0.48981          —              0.48924
+placebo (session pace on shuffled rows) −0.03          0.48997          −0.02          0.49103
+session pace + deviation, zeroed        −0.23, +0.96   0.49324          −0.02, +0.98   0.49142
+  … scored with the attempt's own time                 0.48029                         0.48146
+session pace alone, zeroed              −0.56          0.49249          −0.43          0.49043
+  … scored with the session's other attempts           0.49230                         0.49018
+  … scored with the session's earlier attempts         0.49284                         0.49079
+```
+
+**The placebo is the measure of what a difference here means.** It carries no information and still lands 0.2 and 1.8 mnat from the binary fit, and on the rank-map column it lands −0.7 [−14.1, +14.2] and +45.4 [+23.2, +71.1] from it — the second as large as anything a time arm showed. Against the placebo of its own seed, session pace alone is +2.3 and −0.9 mnat on held rows and +52.6 and −8.3 on the rank map; both terms together are +3.3 and +0.4, and +46.4 and −16.7; credits as targets are +3.2 and +1.4 on held rows. Every pair disagrees in sign or sits inside the placebo's own displacement, so no time arm is resolved from the plain fit in either direction at two seeds. What IS resolved is the coefficients: the session term is negative in every fit that has it (slower session, more success) and near zero under the placebo, and the deviation term is +0.96 and +0.98. A seed-0 repeat of the two-term arm reproduced its figures exactly, so the displacement belongs to changing the fit, not to re-running it.
+
+**Zeroing the terms is not neutral for the deviation term**, which is centred per player and not per problem: a problem people are typically slow on has part of its difficulty carried by that term and reads too easy without it. Putting the problem's typical deviation back from the training rows (about two timed attempts a problem, shrunk toward none) moved the seed-1 loss from 0.49142 to 0.49158, so that estimate is too thin to recover anything; a trunk output for it is the form that could, and is untested.
 
 **What the credit is worth where it ships** is `ablations/time_credit_figures.py` (the `timecredit.*` figures `methodology.md` §1.12 quotes): the same rank-map cross-validation on the shipped parameters, every arm on the same foldings, negative = better. The time credit against no time adjustment is −85.9 [−137.6, −35.6], and against a per-player slope on the median solve time −43.2 [−68.7, −16.8]. Against the shipped credit, crediting slow wins alone is +6.7 [+0.4, +13.1], a credit linear in the minutes beyond the clock +6.2 [−11.0, +24.1], one exponential in the time ratio +18.5 [+6.6, +31.1]; a two-minute or ten-minute cap on the recorded time is +1.3 and +0.3, and no cap +6.3 [+0.1, +12.4].
 
