@@ -162,8 +162,8 @@ export function computeUserCommunityBuckets(history, timeBins, rankContext = {})
 // The chart's series is broad (repeats included, no AFK cap); the window is
 // ±3.5·bw via binary search on a caller-chosen (span-relative) bandwidth; thin
 // data yields a GAP (null grid point) via the ESS gate; the output is three raw
-// quantiles (25/50/75%) in value space. (The rank-tab time-adjust median is a
-// different, positional-window computation — windowMedianSolveMinutesSeries in
+// quantiles (25/50/75%) in value space. (The rank tab's time adjustment is a
+// different, positional-window computation — windowTimeDeltaRatingSeries in
 // rank-decomposition.js — matched to the rank fit, not this chart smoother.)
 export function kernelQuantileGrid(pts, { t0, tSpan, bw, gridPoints, essMin }) {
     if (pts.length < 4) return null;

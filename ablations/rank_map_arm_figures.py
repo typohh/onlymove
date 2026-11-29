@@ -107,7 +107,7 @@ from utils.rating.rank_surveys import (  # noqa: E402
 )
 from utils.rating.ratings_io import (  # noqa: E402
     internal_to_server, interp_extrap_vec, load_declaration_exclusions,
-    load_lapse, load_rating_rank_curve,
+    load_lapse, load_rating_rank_curve, load_time_adjust,
 )
 
 TIER = "about"
@@ -134,8 +134,10 @@ def _anchor_rows(ratings_dir, sql_path, sqlite_path):
 
     Returns (decls, keys, users): the anchor rows and their per-declaration keys
     exactly as `fit_consensus` and `detect_junk_declarations` take them, plus
-    {user_id: (pooled career rating, de-meaned time feature)} for reading a
-    fitted curve at where each surveyed user actually sits."""
+    {user_id: pooled career rating} for reading a fitted curve at where each
+    surveyed user actually sits. Every rating is the time-adjusted one, rated under
+    the SHIPPED time credit: the arms differ in the screen and the anchoring, and
+    hold how an attempt is scored fixed at what ships."""
     surveys = load_rank_surveys(sql_path)
     require(surveys is not None and not surveys.empty,
             f"no rank_surveys rows in {sql_path} — run pipeline.fetch_database")
@@ -151,9 +153,12 @@ def _anchor_rows(ratings_dir, sql_path, sqlite_path):
     lapse = load_lapse(ratings_dir)
 
     attempts = mapping.load_timed_attempts(sqlite_path, set(surveys["user_id"].unique()))
-    med_min = mapping.load_user_median_solve_minutes(sqlite_path)
-    decls, keys, users, _, _ = mapping.build_anchor_rows(
-        surveys, attempts, med_min, ratings, slopes, floors, lapse)
+    time_adjust = load_time_adjust(ratings_dir)
+    require(time_adjust is not None,
+            f"no time_adjust in {ratings_dir}/population_constants.json — run "
+            f"pipeline.fit_population_constants")
+    decls, keys, users, _ = mapping.credited_anchor_rows(
+        surveys, attempts, time_adjust, ratings, slopes, floors, lapse)
     require(users, "no surveyed user has enough attempts for a rating")
     require(decls, "no anchor rows formed")
     return decls, keys, users
@@ -164,11 +169,11 @@ def _screen_and_refit(decls, keys, label, **fit_kw):
 
     Returns (first, final, kept, dropped): the unscreened fit, the shipped-shape
     fit, the rows the second one saw, and the declarations the screen removed.
-    Both fits are (a, alpha, ys, rank_knots, server_fits)."""
+    Both fits are (a, ys, rank_knots, server_fits)."""
     print(f"\n--- {label}: {len(decls)} anchor rows, {len(set(keys))} declarations")
     first = mapping.fit_consensus(decls, **fit_kw)
-    a, alpha, ys, _, server_fits = first
-    dropped, _ = mapping.detect_junk_declarations(decls, keys, a, ys, alpha, server_fits)
+    a, ys, _, server_fits = first
+    dropped, _ = mapping.detect_junk_declarations(decls, keys, a, ys, server_fits)
     if not dropped:
         return first, first, list(decls), dropped
     drop_keys = {d["key"] for d in dropped}
@@ -212,23 +217,22 @@ def _band_error(arm, rows, band, band_by=None):
     thresholds are free in location and an error read on the latent scale would
     mean something different on every server.
 
-    Per row: map the time-adjusted rating through the arm's curve and that server's
+    Per row: map the (time-adjusted) rating through the arm's curve and that server's
     coupling, and subtract the declared band's centre. Rows are bucketed by the
-    arm's own UNDOCKED rank, the placement the band label refers to, unless
+    arm's own placement of that rating, unless
     `band_by` supplies one placement per row so two arms can be scored on the same
     rows. Weights are the anchor weights, so the answer reads per declaration
     rather than per career block."""
-    a, alpha, ys, _, server_fits = arm
+    a, ys, _, server_fits = arm
     maps = _couplings(server_fits)
     err, wts = [], []
-    for i, (server, R, g, T, w, v) in enumerate(rows):
+    for i, (server, R, g, w, v) in enumerate(rows):
         if server not in maps or v is not None:
             continue                # scored against declarations; a verified anchor is not one
-        pos = float(interp_extrap_vec(np.array([R]), a, ys)[0]) if band_by is None \
-            else float(band_by[i])
+        x = float(interp_extrap_vec(np.array([R]), a, ys)[0])
+        pos = x if band_by is None else float(band_by[i])
         if not (band[0] <= pos < band[1]):
             continue
-        x = float(interp_extrap_vec(np.array([R + alpha * T]), a, ys)[0])
         err.append(internal_to_server(server, x, maps) - (g + 0.5))
         wts.append(w)
     require(err, f"no declarations land in the {band} band")
@@ -240,9 +244,9 @@ def _band_error(arm, rows, band, band_by=None):
 
 
 def _placements(arm, rows):
-    """Each row's undocked rank under one arm — what `_band_error` buckets on when
-    two arms have to be scored over the same rows."""
-    a, _, ys, _, _ = arm
+    """Each row's rank under one arm — what `_band_error` buckets on when two arms
+    have to be scored over the same rows."""
+    a, ys = arm[0], arm[1]
     return interp_extrap_vec(np.array([r[1] for r in rows], float), a, ys)
 
 
@@ -268,8 +272,8 @@ def measure():
 
     first, shipped, ship_kept, dropped = _screen_and_refit(
         decls, keys, "every server a free coupling (production)")
-    a_unscreened, alpha_unscreened, ys = first[0], first[1], first[2]
-    a_ship, alpha_ship = shipped[0], shipped[1]
+    a_unscreened, ys = first[0], first[1]
+    a_ship = shipped[0]
     require(dropped, "the screen removed nothing — there is no arm to compare")
 
     # The reproduction is only evidence if it IS the shipped mapping.
@@ -299,10 +303,10 @@ def measure():
     rank_shift_at = float(interp_extrap_vec(np.array([grid[int(np.argmax(np.abs(gap)))]]),
                                             a_ship, ys)[0])
     user_shift = np.array([
-        float(interp_extrap_vec(np.array([R + alpha_ship * T]), a_ship, ys)[0]
-              - interp_extrap_vec(np.array([R + alpha_unscreened * T]), a_unscreened, ys)[0])
-        for R, T in users.values()])
-    bars = _likelihood_bar(first[4], mapping.EPS_CONTAMINATION)
+        float(interp_extrap_vec(np.array([R]), a_ship, ys)[0]
+              - interp_extrap_vec(np.array([R]), a_unscreened, ys)[0])
+        for R in users.values()])
+    bars = _likelihood_bar(first[3], mapping.EPS_CONTAMINATION)
     misses = [abs(r["internal"] - (r["declared_band"] + 0.5)) for r in dropped]
 
     # --- the federation-anchored arm ---
@@ -311,7 +315,7 @@ def measure():
     _, fed, fed_kept, fed_dropped = _screen_and_refit(
         decls, keys, f"{FEDERATION} the identity hub (comparison arm)",
         identity_servers=(FEDERATION,))
-    a_fed, alpha_fed, ys_fed, _, sf_fed = fed
+    a_fed, ys_fed, _, sf_fed = fed
     require(np.array_equal(ys_fed, ys), "the arm was fitted on a different rank grid")
     require(FEDERATION in sf_fed, f"the arm carries no {FEDERATION} coupling")
     pin_err = float(np.max([abs(v - g) for g, v in sf_fed[FEDERATION].items()]))
@@ -335,9 +339,9 @@ def measure():
 
     # What the two arms would SHOW the surveyed users the shipped mapping calls dan.
     rank_ship, rank_fed = [], []
-    for R, T in users.values():
-        rank_ship.append(float(interp_extrap_vec(np.array([R + alpha_ship * T]), a_ship, ys)[0]))
-        rank_fed.append(float(interp_extrap_vec(np.array([R + alpha_fed * T]), a_fed, ys)[0]))
+    for R in users.values():
+        rank_ship.append(float(interp_extrap_vec(np.array([R]), a_ship, ys)[0]))
+        rank_fed.append(float(interp_extrap_vec(np.array([R]), a_fed, ys)[0]))
     rank_ship, rank_fed = np.asarray(rank_ship), np.asarray(rank_fed)
     dan = rank_ship >= DAN_BAND[0]
     require(int(dan.sum()) >= 5,
@@ -352,14 +356,12 @@ def measure():
         "rank_shift": rank_shift, "rank_shift_at": rank_shift_at,
         "user_shift_max": float(np.max(np.abs(user_shift))),
         "user_shift_mean": float(np.mean(np.abs(user_shift))),
-        "alpha_shift": float(alpha_ship - alpha_unscreened),
         "bars": bars,
         "bar_loosest": float(min(bars.values())),
         "bar_loosest_at": min(bars, key=lambda s: bars[s]),
         "bar_tightest": float(max(bars.values())),
         "mildest_miss": float(min(misses)), "widest_miss": float(max(misses)),
         "fed_screened": len(fed_dropped),
-        "fed_alpha": float(alpha_fed), "ship_alpha": float(alpha_ship),
         "ship_dan_bias": ship_bias, "ship_dan_mae": ship_mae,
         "ship_dan_weight": ship_w, "ship_dan_rows": ship_n,
         "fed_dan_bias": fed_bias, "fed_dan_mae": fed_mae,
@@ -423,15 +425,12 @@ def main():
     print(f"  read in ranks           {m['rank_shift']:.3f} ranks at worst, at equal "
           f"rating (near {value_to_rank(m['rank_shift_at'])})")
     print(f"  per surveyed user       {m['user_shift_mean']:.3f} ranks mean absolute, "
-          f"{m['user_shift_max']:.3f} worst (each arm at its own time dock; "
-          f"α moves {m['alpha_shift']:+.4f})")
+          f"{m['user_shift_max']:.3f} worst")
 
     print(f"\nTHE FEDERATION ANCHOR — the same fit with {FEDERATION} held at identity, "
           f"so the latent IS that ladder")
     print(f"  its own screen removed  {m['fed_screened']} declarations (the shipped fit "
           f"removes {m['n_screened']})")
-    print(f"  time dock               α {m['fed_alpha']:+.4f} against the shipped "
-          f"{m['ship_alpha']:+.4f} rating per de-meaned log10-min")
     print(f"  what each would SHOW    {m['dan_shift']:+.2f} ranks over the "
           f"{m['dan_users']} surveyed users the shipped mapping calls dan (median "
           f"{m['dan_shift_median']:+.2f}), {m['kyu_shift']:+.2f} over the "

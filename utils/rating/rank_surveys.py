@@ -282,14 +282,13 @@ def latest_per_user_server(surveys):
             .tail(1).reset_index(drop=True))
 
 
-# --- Client-mirror solve-time window ---------------------------------------
-# The time dock's solve-time feature, defined exactly as the CLIENT defines it:
-# the median non-repeat, timed, AFK-capped solve minutes over the user's WORKING
-# SET — the unified most-recent ANSWER_HISTORY_WORKING_SET attempts across both
-# sizes (getMergedAnswerHistory), repeats included in the window — not whole
-# history. `pipeline.map_rating_to_rank` deliberately keeps its OWN copy of these
-# numbers: the mapping's server-side feature is no longer a strict mirror (see the
-# note beside its AFK_CAP_MS), so the two must be free to diverge.
+# --- A player's median solve time -------------------------------------------
+# One number per player: the median non-repeat, timed, AFK-capped solve minutes
+# over their most-recent WORKING_SET attempts across both sizes, repeats included
+# in the window. It is NOT what the rank mapping adjusts by — that is the time
+# credit, scored per attempt (utils/rating/time_credit.py). It is the per-player
+# summary the research harness (auxiliary/map_rating_to_rank_dev.py) fits its
+# median-time arms on, the simpler form the credit is measured against.
 TIME_ADJUST_AFK_CAP_MS = 180000
 TIME_ADJUST_MIN_TIMED = 20
 WORKING_SET = 3000  # ANSWER_HISTORY_WORKING_SET in pwa/js/constants.js
@@ -297,14 +296,11 @@ WORKING_SET = 3000  # ANSWER_HISTORY_WORKING_SET in pwa/js/constants.js
 
 def load_user_median_solve_minutes(sqlite_path, working_set=WORKING_SET):
     """{user_prefix8: median novel solve minutes} over each user's WORKING-SET
-    window — the most-recent `working_set` attempts unified across both sizes —
-    reproducing the client's medianNovelSolveMinutes() on getMergedAnswerHistory().
+    window — the most-recent `working_set` attempts unified across both sizes.
 
-    The window is taken over ALL attempts (repeats included, like the client's
-    working set), ordered by created_at so backfilled rows land at their true
-    historical position, and ONLY THEN filtered to non-repeat + timed (0, AFK cap]
-    before the median — matching the client, which slices the last `working_set`
-    raw attempts first and filters inside that slice."""
+    The window is taken over ALL attempts (repeats included), ordered by created_at
+    so backfilled rows land at their true historical position, and ONLY THEN
+    filtered to non-repeat + timed (0, AFK cap] before the median."""
     con = sqlite3.connect(sqlite_path)
     try:
         # created_at is ISO-8601 TEXT (sorts chronologically); id breaks ties.

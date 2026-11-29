@@ -252,7 +252,7 @@ async function main() {
     }
 
     // Median solve time over novel attempts (time_used > 0 ms; <=0 = untimed, dropped
-    // — same convention the rank's weightedMedianOverWindow uses), plus the standard
+    // — the convention the rank's time credit uses for an untimed attempt), plus the standard
     // deviation over that SAME population. SQLite ships no stddev(), so the spread CTE
     // returns the first two moments and JS finishes the sample sd; the seconds unit
     // keeps the sum of squares far from double's exact-integer range, and solve time is

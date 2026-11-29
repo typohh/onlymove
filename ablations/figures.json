@@ -1296,10 +1296,10 @@
       "tier": "about",
       "note": "axes with an untaught tail, i.e. taught by a single rule; the 0 two-sided axes have no untaught end and are excluded",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "axistail.taught_never_max": {
@@ -1310,10 +1310,10 @@
       "tier": "about",
       "note": "largest never-attempted share among the axes' taught, named tails (1000 most extreme problems each)",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "axistail.taught_never_min": {
@@ -1324,10 +1324,10 @@
       "tier": "about",
       "note": "smallest never-attempted share among the axes' taught, named tails (1000 most extreme problems each)",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "axistail.untaught_exceeds_taught_axes": {
@@ -1338,10 +1338,10 @@
       "tier": "about",
       "note": "axes whose UNTAUGHT tail holds the larger never-attempted share of the two, over each tail's 1000 most extreme problems",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "axistail.untaught_never_max": {
@@ -1352,10 +1352,10 @@
       "tier": "about",
       "note": "largest never-attempted share among the axes' untaught tails (1000 most extreme problems each)",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "axistail.untaught_never_min": {
@@ -1366,10 +1366,10 @@
       "tier": "about",
       "note": "smallest never-attempted share among the axes' untaught tails (1000 most extreme problems each)",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "barrier.off_rating_high": {
@@ -2143,31 +2143,31 @@
       }
     },
     "community.gate_shift_ranks": {
-      "value": 2.2871541077415465,
+      "value": 2.2808171935997894,
       "fmt": ".1f",
       "text": "2.3",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "ranks the mean shown rank moves when every player active in the 7-day window is counted instead of those carrying a rank (30+ valid buffered attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "community.gate_shift_signed": {
-      "value": -2.2871541077415465,
+      "value": -2.2808171935997894,
       "fmt": ".1f",
       "text": "-2.3",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "the same shift with its sign — negative when dropping the gate moves the mean toward the weaker end",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.expected_id_collisions": {
@@ -2178,10 +2178,10 @@
       "tier": "about",
       "note": "expected accidental id collisions among the published problems, n(n-1)/2^33 — each one a silently discarded candidate, never a corrupted record",
       "measured": {
-        "at": "2026-11-20T00:10:45Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.id_rejection_odds": {
@@ -2192,10 +2192,10 @@
       "tier": "about",
       "note": "one-in-N odds that a fresh candidate's id is already taken, 2^32/n",
       "measured": {
-        "at": "2026-11-20T00:10:45Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.never_attempted_pct": {
@@ -2206,10 +2206,10 @@
       "tier": "about",
       "note": "share of the published problems with no first-time human attempt in the attempt log",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.pass_not_last_13_pct": {
@@ -2220,10 +2220,10 @@
       "tier": "about",
       "note": "share of published 13×13 problems whose pass variation is not the last one, so the placeholder row it gets in the per-cell block is what keeps every later row on its own variation",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.pass_not_last_9_pct": {
@@ -2234,10 +2234,10 @@
       "tier": "about",
       "note": "share of published 9×9 problems whose pass variation is not the last one, so the placeholder row it gets in the per-cell block is what keeps every later row on its own variation",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.problems_13": {
@@ -2248,10 +2248,10 @@
       "tier": "about",
       "note": "published 13×13 problems, to the nearest thousand",
       "measured": {
-        "at": "2026-11-20T00:10:45Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.problems_9": {
@@ -2262,10 +2262,10 @@
       "tier": "about",
       "note": "published 9×9 problems, to the nearest thousand",
       "measured": {
-        "at": "2026-11-20T00:10:45Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "corpus.problems_total": {
@@ -2276,38 +2276,38 @@
       "tier": "about",
       "note": "problems in the published index, to the nearest thousand",
       "measured": {
-        "at": "2026-11-20T00:10:45Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.dan_vs_cheapest_max": {
-      "value": 5.021994627274302,
+      "value": 5.001154467801705,
       "fmt": ".1f",
       "text": "5.0",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "widest dan-range segment ÷ the curve's cheapest segment",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.dan_vs_cheapest_min": {
-      "value": 2.593619140190972,
+      "value": 2.5362790577981373,
       "fmt": ".1f",
-      "text": "2.6",
+      "text": "2.5",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "cheapest dan-range segment ÷ the curve's cheapest segment",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.knot_rank_strong": {
@@ -2318,10 +2318,10 @@
       "tier": "about",
       "note": "strongest knot of the published rating→rank curve, in internal rank (the strong edge of the strongest band it covers)",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.knot_rank_weak": {
@@ -2332,38 +2332,38 @@
       "tier": "about",
       "note": "weakest knot of the published rating→rank curve, in internal rank (integers are band edges, so this is the weak edge of that band)",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.knot_rating_span": {
-      "value": 6.934639876505725,
+      "value": 6.948581424276343,
       "fmt": ".1f",
       "text": "6.9",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "rating distance between the curve's outermost knots",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.rating_per_rank_cheapest": {
-      "value": 0.07017083983235606,
+      "value": 0.07102817232227232,
       "fmt": ".3f",
-      "text": "0.070",
+      "text": "0.071",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "rating units one rank costs on the curve's CHEAPEST segment",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.rating_per_rank_cheapest_at": {
@@ -2374,52 +2374,52 @@
       "tier": "about",
       "note": "band the cheapest segment spans (its weak-edge knot)",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.rating_per_rank_dan_max": {
-      "value": 0.35239758062941773,
+      "value": 0.3552228613493216,
       "fmt": ".2f",
-      "text": "0.35",
+      "text": "0.36",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "widest segment through the dan range — segments starting in [+0, +9) in internal rank, the 1d…9d bands",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.rating_per_rank_dan_min": {
-      "value": 0.18199643327247372,
+      "value": 0.18014726597465658,
       "fmt": ".2f",
       "text": "0.18",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "cheapest segment through the dan range — segments starting in [+0, +9) in internal rank, the 1d…9d bands",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "curve.rating_per_rank_weak_edge": {
-      "value": 0.33260560306852494,
+      "value": 0.32674952566627047,
       "fmt": ".2f",
       "text": "0.33",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "rating units one rank costs on the outermost weak-side segment",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "detach.aniso_basis_mean": {
@@ -3417,59 +3417,59 @@
       }
     },
     "draw.info_argmax_enrichment": {
-      "value": 1.5895270035758926,
+      "value": 1.7245985728806172,
       "fmt": ".1f",
-      "text": "1.6",
+      "text": "1.7",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "on the worst named motif tail (sente), how much more often the top-information candidate of a pool of 50 sits in that tail than the pool itself does, over rank-prior-weighted pools on both board sizes",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "draw.info_best_over_pool": {
-      "value": 2.045430216509809,
+      "value": 2.0011347074317047,
       "fmt": ".1f",
       "text": "2.0",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "the best candidate's Fisher information over the pool's mean, averaged over the same pools",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "draw.info_fifth_advantage": {
-      "value": 0.5230735275502769,
+      "value": 0.5354534152501884,
       "fmt": ".2f",
-      "text": "0.52",
+      "text": "0.54",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "the fifth-best candidate's share of the best candidate's advantage over the pool mean, over the same pools",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "draw.info_slice_over_best": {
-      "value": 0.786365602313515,
+      "value": 0.7984030659639296,
       "fmt": ".2f",
-      "text": "0.79",
+      "text": "0.80",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "the information a uniform draw from the top 20% of the pool carries against the top candidate's own — what the slot gives up by not argmaxing",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "features.cost_monotone_in_width": {
@@ -3711,31 +3711,31 @@
       }
     },
     "findings.first100.mean_1sd": {
-      "value": 4.66887417218543,
+      "value": 4.658278145695364,
       "fmt": ".1f",
       "text": "4.7",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over each account's first 100 attempts, one window per account",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.mean_2sd": {
-      "value": 0.7549668874172185,
+      "value": 0.752317880794702,
       "fmt": ".1f",
       "text": "0.8",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.null_1sd": {
@@ -3746,10 +3746,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.null_2sd": {
@@ -3760,10 +3760,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.readings": {
@@ -3774,38 +3774,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over each account's first 100 attempts, one window per account (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.surplus_1sd": {
-      "value": 0.3660596298006418,
+      "value": 0.355463603310576,
       "fmt": ".1f",
       "text": "0.4",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.surplus_2sd": {
-      "value": 0.13797125593255932,
+      "value": 0.13532224931004277,
       "fmt": ".1f",
       "text": "0.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first100.users": {
@@ -3816,38 +3816,38 @@
       "tier": "about",
       "note": "accounts with at least 100 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.mean_1sd": {
-      "value": 5.592677345537758,
+      "value": 5.585812356979405,
       "fmt": ".1f",
       "text": "5.6",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over each account's first 200 attempts, one window per account",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.mean_2sd": {
-      "value": 1.0732265446224256,
+      "value": 1.0755148741418765,
       "fmt": ".1f",
       "text": "1.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.null_1sd": {
@@ -3858,10 +3858,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.null_2sd": {
@@ -3872,10 +3872,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.readings": {
@@ -3886,38 +3886,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over each account's first 200 attempts, one window per account (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.surplus_1sd": {
-      "value": 0.6594791981221082,
+      "value": 0.6526142095637555,
       "fmt": ".1f",
       "text": "0.7",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.surplus_2sd": {
-      "value": 0.3658380024900246,
+      "value": 0.36812633200947553,
       "fmt": ".1f",
       "text": "0.4",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first200.users": {
@@ -3928,24 +3928,24 @@
       "tier": "about",
       "note": "accounts with at least 200 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.mean_1sd": {
-      "value": 5.7817589576547235,
+      "value": 5.778501628664495,
       "fmt": ".1f",
       "text": "5.8",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over each account's first 300 attempts, one window per account",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.mean_2sd": {
@@ -3956,10 +3956,10 @@
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.null_1sd": {
@@ -3970,10 +3970,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.null_2sd": {
@@ -3984,10 +3984,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.readings": {
@@ -3998,24 +3998,24 @@
       "tier": "about",
       "note": "readings that exist at all per user over each account's first 300 attempts, one window per account (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.surplus_1sd": {
-      "value": 0.7678394995342135,
+      "value": 0.764582170543985,
       "fmt": ".1f",
       "text": "0.8",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.surplus_2sd": {
@@ -4026,10 +4026,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first300.users": {
@@ -4040,38 +4040,38 @@
       "tier": "about",
       "note": "accounts with at least 300 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.mean_1sd": {
-      "value": 3.1070518266779947,
+      "value": 3.1138487680543756,
       "fmt": ".1f",
       "text": "3.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over each account's first 50 attempts, one window per account",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.mean_2sd": {
-      "value": 0.5369583687340697,
+      "value": 0.5284621920135939,
       "fmt": ".1f",
       "text": "0.5",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.null_1sd": {
@@ -4082,10 +4082,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.null_2sd": {
@@ -4096,10 +4096,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.readings": {
@@ -4110,38 +4110,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over each account's first 50 attempts, one window per account (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.surplus_1sd": {
-      "value": 0.12185280070853954,
+      "value": 0.12864974208492042,
       "fmt": ".1f",
       "text": "0.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.surplus_2sd": {
-      "value": 0.10890023608803989,
+      "value": 0.10040405936756414,
       "fmt": ".1f",
       "text": "0.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.first50.users": {
@@ -4152,38 +4152,38 @@
       "tier": "about",
       "note": "accounts with at least 50 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.mean_1sd": {
-      "value": 6.95705942865569,
+      "value": 6.95488448930566,
       "fmt": ".1f",
       "text": "7.0",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over every window of the latest 1000 attempts from position 1000 onward, averaged within the account, then across accounts — a hypothetical width",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.mean_2sd": {
-      "value": 1.8025835462983373,
+      "value": 1.8044541796653037,
       "fmt": ".1f",
       "text": "1.8",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.null_1sd": {
@@ -4194,10 +4194,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.null_2sd": {
@@ -4208,10 +4208,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.readings": {
@@ -4222,38 +4222,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over every window of the latest 1000 attempts from position 1000 onward, averaged within the account, then across accounts — a hypothetical width (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.surplus_1sd": {
-      "value": 1.5849160414931216,
+      "value": 1.5827411021430917,
       "fmt": ".1f",
       "text": "1.6",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.surplus_2sd": {
-      "value": 1.032253110501439,
+      "value": 1.0341237438684057,
       "fmt": ".1f",
       "text": "1.0",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last1000.users": {
@@ -4264,38 +4264,38 @@
       "tier": "about",
       "note": "accounts with at least 1000 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.mean_1sd": {
-      "value": 8.031528190755298,
+      "value": 8.031851168266474,
       "fmt": ".1f",
       "text": "8.0",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over every window of the latest 2000 attempts from position 2000 onward, averaged within the account, then across accounts — a hypothetical width",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.mean_2sd": {
-      "value": 2.782839879709816,
+      "value": 2.7843502125120905,
       "fmt": ".1f",
       "text": "2.8",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.null_1sd": {
@@ -4306,10 +4306,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.null_2sd": {
@@ -4320,10 +4320,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.readings": {
@@ -4334,38 +4334,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over every window of the latest 2000 attempts from position 2000 onward, averaged within the account, then across accounts — a hypothetical width (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.surplus_1sd": {
-      "value": 2.6148843351482522,
+      "value": 2.615207312659429,
       "fmt": ".1f",
       "text": "2.6",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.surplus_2sd": {
-      "value": 2.0061283660489284,
+      "value": 2.0076386988512027,
       "fmt": ".1f",
       "text": "2.0",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last2000.users": {
@@ -4376,38 +4376,38 @@
       "tier": "about",
       "note": "accounts with at least 2000 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.mean_1sd": {
-      "value": 6.440956359682616,
+      "value": 6.4394095585968705,
       "fmt": ".1f",
       "text": "6.4",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings per user clearing the gate (|z| > 1), both readings over all axes, on the shipped readings run over every window of the latest 500 attempts from position 500 onward, averaged within the account, then across accounts",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.mean_2sd": {
-      "value": 1.4922978177013722,
+      "value": 1.4940344591131347,
       "fmt": ".1f",
       "text": "1.5",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.null_1sd": {
@@ -4418,10 +4418,10 @@
       "tier": "about",
       "note": "findings a user with nothing behind any reading would collect there: the readings that exist times the gate's chance pass share",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.null_2sd": {
@@ -4432,10 +4432,10 @@
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.readings": {
@@ -4446,38 +4446,38 @@
       "tier": "about",
       "note": "readings that exist at all per user over every window of the latest 500 attempts from position 500 onward, averaged within the account, then across accounts (a tendency reading needs enough directional errors, an accuracy reading enough attempts)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.surplus_1sd": {
-      "value": 1.1353799689939654,
+      "value": 1.1338331679082199,
       "fmt": ".1f",
       "text": "1.1",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "findings at the gate beyond that chance count — what the pane is actually reporting",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.surplus_2sd": {
-      "value": 0.7315126564267401,
+      "value": 0.7332492978385027,
       "fmt": ".1f",
       "text": "0.7",
       "producer": "ablations.motif_findings_figures",
       "tier": "about",
       "note": "the same at twice the gate",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.last500.users": {
@@ -4488,10 +4488,10 @@
       "tier": "about",
       "note": "accounts with at least 500 first-time attempts on published problems",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.null_1sd_pct": {
@@ -4502,10 +4502,10 @@
       "tier": "about",
       "note": "share of readings with nothing behind them that the gate passes (|z| > 1)",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.null_2sd_pct": {
@@ -4516,10 +4516,10 @@
       "tier": "about",
       "note": "the same at twice the gate (|z| > 2), the pane's full shade",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "findings.readings_per_user": {
@@ -4530,304 +4530,304 @@
       "tier": "about",
       "note": "readings the motif pane can show one user at most: two per axis, 9 axes",
       "measured": {
-        "at": "2026-11-20T00:12:29Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_career_excess": {
-      "value": -0.002100149576263921,
+      "value": -0.0020203248864874013,
       "fmt": "%.1f",
       "text": "-0.2",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "how much WIDER the career arm's spread reads than the per-block arm's, in percentage points of the more-than-2-ranks share — what within-career drift adds once it is no longer taken out. Positive means the career arm is wider",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_median": {
-      "value": 2.8169701316335036,
+      "value": 2.8260056064772985,
       "fmt": ".1f",
       "text": "2.8",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "median gap in ranks; the player's rating is fitted over their own consecutive 250-attempt block, so within-career drift is out; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_median_career": {
-      "value": 2.800564315815726,
+      "value": 2.8087973538789877,
       "fmt": ".1f",
       "text": "2.8",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "median gap in ranks; the player's rating is one anchor over their whole first-time history, scored on exactly the rows the block arm scores so the two are paired; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_over2_career_pct": {
-      "value": 0.6221536321184142,
+      "value": 0.6238128453130554,
       "fmt": "%.0f",
       "text": "62",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "share of attempts more than 2 ranks from the player's rank; the player's rating is one anchor over their whole first-time history, scored on exactly the rows the block arm scores so the two are paired; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_over2_pct": {
-      "value": 0.6242537816946782,
+      "value": 0.6258331701995428,
       "fmt": "%.0f",
-      "text": "62",
+      "text": "63",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "share of attempts more than 2 ranks from the player's rank; the player's rating is fitted over their own consecutive 250-attempt block, so within-career drift is out; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_over3_career_pct": {
-      "value": 0.47265339169405096,
+      "value": 0.4737424285331453,
       "fmt": "%.0f",
       "text": "47",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "share of attempts more than 3 ranks from the player's rank; the player's rating is one anchor over their whole first-time history, scored on exactly the rows the block arm scores so the two are paired; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "history.rank_gap_over3_pct": {
-      "value": 0.47507093944156925,
+      "value": 0.4763937485864378,
       "fmt": "%.0f",
       "text": "48",
       "producer": "ablations.serve_log_figures",
       "tier": "about",
       "note": "share of attempts more than 3 ranks from the player's rank; the player's rating is fitted over their own consecutive 250-attempt block, so within-career drift is out; over first-time attempts whose problem still ships and whose 250-attempt block has an anchor rating; the gap in ranks is the player's rank minus the problem's, each mapped through the SHIPPED rating→rank curve and then differenced",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_early_improved": {
-      "value": 0.39285714285714285,
+      "value": 0.4166666666666667,
       "fmt": "%.0f",
-      "text": "39",
+      "text": "42",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, first to middle window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_early_per100": {
-      "value": 0.02155926176228438,
+      "value": 0.01607782762153959,
       "fmt": "+.2f",
       "text": "+0.02",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, first to middle window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_early_per100_sd": {
-      "value": 0.19459605593577198,
+      "value": 0.18174420667093621,
       "fmt": ".2f",
-      "text": "0.19",
+      "text": "0.18",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, first to middle window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_late_improved": {
-      "value": 0.39285714285714285,
+      "value": 0.375,
       "fmt": "%.0f",
-      "text": "39",
+      "text": "38",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, middle to latest window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_late_per100": {
-      "value": 0.056575217039815044,
+      "value": 0.06171279870589817,
       "fmt": "+.2f",
       "text": "+0.06",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, middle to latest window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_late_per100_sd": {
-      "value": 0.2179410537409715,
+      "value": 0.2021344761398819,
       "fmt": ".2f",
-      "text": "0.22",
+      "text": "0.20",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan, middle to latest window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_dan_n": {
-      "value": 28,
+      "value": 24,
       "fmt": "d",
-      "text": "28",
+      "text": "24",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "Dan players with 300+ first-time attempts",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_early_improved": {
-      "value": 0.6698113207547169,
+      "value": 0.6283185840707964,
       "fmt": "%.0f",
-      "text": "67",
+      "text": "63",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, first to middle window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_early_per100": {
-      "value": 0.28161381825547105,
+      "value": 0.26394784976141067,
       "fmt": "+.2f",
-      "text": "+0.28",
+      "text": "+0.26",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, first to middle window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_early_per100_sd": {
-      "value": 0.48984410363824576,
+      "value": 0.5088754231041465,
       "fmt": ".2f",
-      "text": "0.49",
+      "text": "0.51",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, first to middle window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_late_improved": {
-      "value": 0.4716981132075472,
+      "value": 0.49557522123893805,
       "fmt": "%.0f",
-      "text": "47",
+      "text": "50",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, middle to latest window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_late_per100": {
-      "value": -0.0015582163121864367,
+      "value": 0.009942449543215642,
       "fmt": "+.2f",
-      "text": "-0.00",
+      "text": "+0.01",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, middle to latest window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_late_per100_sd": {
-      "value": 0.4547810850953193,
+      "value": 0.47257969509653686,
       "fmt": ".2f",
-      "text": "0.45",
+      "text": "0.47",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK, middle to latest window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_ddk_n": {
-      "value": 106,
+      "value": 113,
       "fmt": "d",
-      "text": "106",
+      "text": "113",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "DDK players with 300+ first-time attempts",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_early_problems": {
@@ -4838,10 +4838,10 @@
       "tier": "about",
       "note": "median first-time problems between the first and middle windows' centres",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_late_problems": {
@@ -4852,108 +4852,108 @@
       "tier": "about",
       "note": "median first-time problems between the middle and latest windows' centres",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_early_improved": {
-      "value": 0.5664739884393064,
+      "value": 0.5647058823529412,
       "fmt": "%.0f",
-      "text": "57",
+      "text": "56",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, first to middle window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_early_per100": {
-      "value": 0.15266209389567276,
+      "value": 0.16348417539153662,
       "fmt": "+.2f",
-      "text": "+0.15",
+      "text": "+0.16",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, first to middle window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_early_per100_sd": {
-      "value": 0.4613487098135768,
+      "value": 0.4505896483545799,
       "fmt": ".2f",
-      "text": "0.46",
+      "text": "0.45",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, first to middle window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_late_improved": {
-      "value": 0.3930635838150289,
+      "value": 0.38823529411764707,
       "fmt": "%.0f",
       "text": "39",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, middle to latest window: share of players gaining 0.5+ rank",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_late_per100": {
-      "value": 0.017622553737714913,
+      "value": 0.005385010091332508,
       "fmt": "+.2f",
-      "text": "+0.02",
+      "text": "+0.01",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, middle to latest window: band total change over total problems, the shipped window estimator's rank over 100-attempt windows, per 100 first-time problems",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_late_per100_sd": {
-      "value": 0.4609097350727546,
+      "value": 0.45524134524102017,
       "fmt": ".2f",
       "text": "0.46",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK, middle to latest window: across-player SD of the change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.rating_sdk_n": {
-      "value": 173,
+      "value": 170,
       "fmt": "d",
-      "text": "173",
+      "text": "170",
       "producer": "ablations.improvement_figures",
       "tier": "about",
       "note": "SDK players with 300+ first-time attempts",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_dan_improved": {
@@ -4964,10 +4964,10 @@
       "tier": "about",
       "note": "Dan: share of players whose declared rank rose",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_dan_n": {
@@ -4978,10 +4978,10 @@
       "tier": "about",
       "note": "Dan players who re-declared a server rank on a later day",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_dan_per100": {
@@ -4992,10 +4992,10 @@
       "tier": "about",
       "note": "Dan: band total change over total problems, declared server rank, first against last declaration, per 100 first-time problems solved between them, screened declarations excluded",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_dan_per100_sd": {
@@ -5006,10 +5006,10 @@
       "tier": "about",
       "note": "Dan: across-player SD of the declared change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_ddk_improved": {
@@ -5020,10 +5020,10 @@
       "tier": "about",
       "note": "DDK: share of players whose declared rank rose",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_ddk_n": {
@@ -5034,10 +5034,10 @@
       "tier": "about",
       "note": "DDK players who re-declared a server rank on a later day",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_ddk_per100": {
@@ -5048,10 +5048,10 @@
       "tier": "about",
       "note": "DDK: band total change over total problems, declared server rank, first against last declaration, per 100 first-time problems solved between them, screened declarations excluded",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_ddk_per100_sd": {
@@ -5062,10 +5062,10 @@
       "tier": "about",
       "note": "DDK: across-player SD of the declared change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_problems": {
@@ -5076,10 +5076,10 @@
       "tier": "about",
       "note": "median first-time problems solved between a player's first and last declaration",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_sdk_improved": {
@@ -5090,10 +5090,10 @@
       "tier": "about",
       "note": "SDK: share of players whose declared rank rose",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_sdk_n": {
@@ -5104,10 +5104,10 @@
       "tier": "about",
       "note": "SDK players who re-declared a server rank on a later day",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_sdk_per100": {
@@ -5118,10 +5118,10 @@
       "tier": "about",
       "note": "SDK: band total change over total problems, declared server rank, first against last declaration, per 100 first-time problems solved between them, screened declarations excluded",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.survey_sdk_per100_sd": {
@@ -5132,10 +5132,10 @@
       "tier": "about",
       "note": "SDK: across-player SD of the declared change, same scaling",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "improvement.window_problems": {
@@ -5146,10 +5146,10 @@
       "tier": "about",
       "note": "first-time attempts in each of the three windows the rating change compares (a player's first, middle and latest)",
       "measured": {
-        "at": "2026-11-20T00:45:40Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "levels.draw_bottom_gap_max_pp": {
@@ -9339,129 +9339,129 @@
       }
     },
     "rank.dan_mae": {
-      "value": 1.1151363265247374,
+      "value": 1.088431341558772,
       "fmt": ".1f",
       "text": "1.1",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…through the dan range",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declaration_noise_hi": {
-      "value": 2.402540142842847,
+      "value": 2.2602705977972697,
       "fmt": ".1f",
-      "text": "2.4",
+      "text": "2.3",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…from the pooled spread",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declaration_noise_lo": {
-      "value": 1.547482470181301,
+      "value": 1.3019754499072667,
       "fmt": ".1f",
-      "text": "1.5",
+      "text": "1.3",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "declaration noise the federation spread implies once the verified spread is subtracted in quadrature",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declaration_noise_ratio_hi": {
-      "value": 6.143846173045211,
+      "value": 5.780030316534742,
       "fmt": ".1f",
-      "text": "6.1",
+      "text": "5.8",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…at the pooled end",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declaration_noise_ratio_lo": {
-      "value": 3.957267594716661,
+      "value": 3.3294498363080254,
       "fmt": ".1f",
-      "text": "4.0",
+      "text": "3.3",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "that noise against the spread the publicly-checkable users show",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declarations_screened": {
-      "value": 13,
+      "value": 12,
       "fmt": "d",
-      "text": "13",
+      "text": "12",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "declarations the mapping screened out as junk before its final fit, and which nothing here scores",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.declaring_median_rank": {
-      "value": -4.972118948567932,
+      "value": -5.345070770955775,
       "fmt": "rank",
-      "text": "5k",
+      "text": "6k",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…of everyone who declared a rank anywhere",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.deep_kyu_mae": {
-      "value": 3.618352915396295,
+      "value": 3.6895496625468573,
       "fmt": ".1f",
-      "text": "3.6",
+      "text": "3.7",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "mean absolute residual against declarations at 15 kyu and weaker, in ranks",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.deep_kyu_mae_ratio": {
-      "value": 3.244762841394198,
+      "value": 3.389786311429578,
       "fmt": ".1f",
-      "text": "3.2",
+      "text": "3.4",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "the first over the second",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_beyond1": {
@@ -9472,10 +9472,10 @@
       "tier": "about",
       "note": "of them sitting more than a rank from their verified rating",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_displacement": {
@@ -9486,10 +9486,10 @@
       "tier": "about",
       "note": "their mean self-report minus verified rating, in ranks",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_in_band": {
@@ -9500,10 +9500,10 @@
       "tier": "about",
       "note": "of them declaring exactly the band their verified rating falls in",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_miss_narrowest": {
@@ -9514,10 +9514,10 @@
       "tier": "about",
       "note": "narrowest miss among the out-of-band ones, as a distance to the declared band's edge",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_miss_widest": {
@@ -9528,10 +9528,10 @@
       "tier": "about",
       "note": "…widest",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_out_of_band": {
@@ -9542,10 +9542,10 @@
       "tier": "about",
       "note": "declaring a neighbouring band instead",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_spread": {
@@ -9556,10 +9556,10 @@
       "tier": "about",
       "note": "its spread over those users",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_users": {
@@ -9570,10 +9570,10 @@
       "tier": "about",
       "note": "users holding both a self-report and a verified rating on that same ladder",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.exact_match_widest_share": {
@@ -9584,38 +9584,38 @@
       "tier": "about",
       "note": "share of the exact-match mean the two widest-missing rows carry between them",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.games_equivalent": {
-      "value": 13.57679142895419,
+      "value": 15.874651472110761,
       "fmt": ".0f",
-      "text": "14",
+      "text": "16",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "tournament games per player at which two independent ratings agree as well as the shown rank agrees with a declared EGF rank",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.games_equivalent_sd": {
-      "value": 1.9775525900765194,
+      "value": 2.576673725163859,
       "fmt": ".0f",
-      "text": "2",
+      "text": "3",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "its bootstrap SD over the declarations behind the target",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.games_n": {
@@ -9626,24 +9626,24 @@
       "tier": "about",
       "note": "EGF declarations the match rests on",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_ci_hi": {
-      "value": 0.36104276097123766,
+      "value": 0.16703966565940292,
       "fmt": ".2f",
-      "text": "0.36",
+      "text": "0.17",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "highest 95% upper bound it reaches — what the data licenses as an upper limit on inflation",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_hi": {
@@ -9654,80 +9654,80 @@
       "tier": "about",
       "note": "…highest reading over both routes",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_lo": {
-      "value": -0.2786420152469491,
+      "value": -0.449059948559124,
       "fmt": "+.2f",
-      "text": "-0.28",
+      "text": "-0.45",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "displacement of a self-report from a verified rating at the same fitted rank, lowest reading over both routes; + = self-reports claim stronger",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_matched_hi": {
-      "value": -0.08681243575123242,
+      "value": -0.2918631776141393,
       "fmt": "+.2f",
-      "text": "-0.09",
+      "text": "-0.29",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…highest over them",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_matched_lo": {
-      "value": -0.2786420152469491,
+      "value": -0.449059948559124,
       "fmt": "+.2f",
-      "text": "-0.28",
+      "text": "-0.45",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "the rank-matched route alone, lowest over the matching tolerances",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_se": {
-      "value": 0.2446021543530908,
+      "value": 0.24679686885006633,
       "fmt": ".2f",
-      "text": "0.24",
+      "text": "0.25",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "widest standard error the rank-matched route carries",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_selfreporters": {
-      "value": 323,
+      "value": 324,
       "fmt": "d",
-      "text": "323",
+      "text": "324",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "users they are matched against: self-reporters holding no verified rating",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.honesty_verified": {
@@ -9738,108 +9738,108 @@
       "tier": "about",
       "note": "users with a machine-written federation rating, the contrast's binding count",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.linkable_median_rank": {
-      "value": 0.43779692766235156,
+      "value": 0.2525281593267265,
       "fmt": "rank",
       "text": "1d",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "median fitted rank of the users holding a verified rating",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.n_declarations": {
-      "value": 712,
+      "value": 713,
       "fmt": "~10",
       "text": "710",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "self-declared (player, server) ranks",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.n_players": {
-      "value": 349,
+      "value": 350,
       "fmt": "~10",
       "text": "350",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "players behind rank.n_declarations",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.rho": {
-      "value": 0.8768531176389766,
+      "value": 0.8826357533503515,
       "fmt": ".2f",
       "text": "0.88",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "per-server Spearman(mapped rating, declared rank), n-weighted, self-declarations",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.rho_se": {
-      "value": 0.015302008029232816,
+      "value": 0.013830872984023105,
       "fmt": ".2f",
-      "text": "0.02",
+      "text": "0.01",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "bootstrap SE of rank.rho over players",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.route_gap": {
-      "value": 0.3969028848121664,
+      "value": 0.5673208181243413,
       "fmt": ".2f",
-      "text": "0.40",
+      "text": "0.57",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "exact-match reading minus the rank-matched one at the one-rank tolerance: what being publicly checkable is worth",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.server_mean_max_t": {
-      "value": 2.0637528908255214,
+      "value": 2.3867170946835796,
       "fmt": ".2f",
-      "text": "2.06",
+      "text": "2.39",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "largest per-server residual mean in units of its own standard error — nominal significance is 1.96, before any correction for looking at all of them",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.servers_scored": {
@@ -9850,52 +9850,52 @@
       "tier": "about",
       "note": "servers carrying enough declarations for a residual mean and its error",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.spread_survey_egf": {
-      "value": 2.0812341778488612,
+      "value": 1.9688806621213575,
       "fmt": ".1f",
-      "text": "2.1",
+      "text": "2.0",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…against self-reports on the federation coupling, same range",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.spread_survey_pooled": {
-      "value": 2.7765145138282876,
+      "value": 2.700032252544594,
       "fmt": ".1f",
-      "text": "2.8",
+      "text": "2.7",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…against self-reports pooled over every server, same range",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.spread_verified": {
-      "value": 1.3917017308057802,
+      "value": 1.4769397379426845,
       "fmt": ".1f",
-      "text": "1.4",
+      "text": "1.5",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "spread of the residual against verified ratings, over their own fitted-rank range",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.stone_value_dan_logit": {
@@ -9906,10 +9906,10 @@
       "tier": "about",
       "note": "the same over 1d–6d",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.stone_value_kyu_logit": {
@@ -9920,122 +9920,122 @@
       "tier": "about",
       "note": "logits one band buys, averaged over 15k–5k, from the even-game table's joint stone-value fit",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.within1_pct": {
-      "value": 0.31741573033707865,
+      "value": 0.332398316970547,
       "fmt": "%.0f",
-      "text": "32",
+      "text": "33",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "self-declarations with the shown server rank within one rank of the declared",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.within2_pct": {
-      "value": 0.5842696629213483,
+      "value": 0.6086956521739131,
       "fmt": "%.0f",
-      "text": "58",
+      "text": "61",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "…within two ranks",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rank.within_se_pts": {
-      "value": 0.02343064866368115,
+      "value": 0.023790776564892223,
       "fmt": "%.0f",
       "text": "2",
       "producer": "ablations.rank_calibration_figures",
       "tier": "about",
       "note": "larger bootstrap SE of the two within-shares, percentage points",
       "measured": {
-        "at": "2026-11-20T00:40:13Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.consensus_dan_bias": {
-      "value": 0.6229425811611803,
+      "value": 0.4212249905520058,
       "fmt": "+.2f",
-      "text": "+0.62",
+      "text": "+0.42",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "…the same error over the same rows under the shipped mapping, where the federation is one coupling among many",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.federation_dan_bias": {
-      "value": 0.5997112897593104,
+      "value": 0.385558526881184,
       "fmt": "+.2f",
-      "text": "+0.60",
+      "text": "+0.39",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "mean signed error against dan-band declarations, in the declaring server's own units, with the federation the identity hub the latent is defined by (negative = placed weaker than they declare)",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.federation_dan_shift": {
-      "value": 1.0215633217548508,
+      "value": 1.185521859149815,
       "fmt": "+.1f",
-      "text": "+1.0",
+      "text": "+1.2",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "how far a latent anchored on the federation alone moves the shown rank of the surveyed users the shipped mapping places in the dan bands, in ranks (positive = shown stronger)",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.federation_kyu_shift": {
-      "value": 0.9690392205376175,
+      "value": 1.1682145339340197,
       "fmt": "+.1f",
-      "text": "+1.0",
+      "text": "+1.2",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "…and of those it places in the kyu bands",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.screen_curve_shift": {
-      "value": 0.04279098418753602,
+      "value": 0.03510280080125305,
       "fmt": ".3f",
-      "text": "0.043",
+      "text": "0.035",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "largest displacement between the screened and unscreened rating→rank curves at equal rank, over the ladder they span, in rating units",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.screen_likelihood_bar": {
@@ -10046,38 +10046,38 @@
       "tier": "about",
       "note": "loosest one-in-N ordinal likelihood a declared category must fall below for the mixture's junk posterior to pass one half, over the servers' fitted couplings",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.screen_mildest_miss": {
-      "value": 9.257722670121229,
+      "value": 9.328821847677874,
       "fmt": ".1f",
       "text": "9.3",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "smallest miss among the declarations the screen removes: how far the mapping places that user from the band they declared, in ranks",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "rankmap.screen_rank_shift": {
-      "value": 0.1282895973762379,
+      "value": 0.10488634775619587,
       "fmt": ".2f",
-      "text": "0.13",
+      "text": "0.10",
       "producer": "ablations.rank_map_arm_figures",
       "tier": "about",
       "note": "the same displacement at equal RATING, in ranks — the largest gap between the two curves anywhere on the ladder",
       "measured": {
-        "at": "2026-11-20T00:39:50Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.clean_chain_excluded_pct": {
@@ -10088,10 +10088,10 @@
       "tier": "about",
       "note": "share of repeat attempts excluded by the clean-chain filter (chains beginning before repeats were reliably logged)",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.cochran_df": {
@@ -10102,10 +10102,10 @@
       "tier": "about",
       "note": "its degrees of freedom",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.cochran_q": {
@@ -10116,10 +10116,10 @@
       "tier": "about",
       "note": "Cochran's heterogeneity statistic for the per-user step at the 5-events-per-cell cut",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.constant_deficit_nats": {
@@ -10130,10 +10130,10 @@
       "tier": "about",
       "note": "held-out nats the retention computation trails a constant rate by",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.direction_share_min20_pct": {
@@ -10144,10 +10144,10 @@
       "tier": "about",
       "note": "share of those users whose own odds ratio runs in the expected direction, at the 20-events cut",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.direction_share_min5_pct": {
@@ -10158,10 +10158,10 @@
       "tier": "about",
       "note": "share of those users whose own odds ratio runs in the expected direction, at the 5-events cut",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.free_rung_gain_nats": {
@@ -10172,10 +10172,10 @@
       "tier": "about",
       "note": "held-out nats a free effect per rung buys — the upper bound on any reshaping of the streak term",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.matched_ratio_era_gap": {
@@ -10186,10 +10186,10 @@
       "tier": "about",
       "note": "absolute pre/post gap of the matched contrast — the check that stratifying removed the schedule change",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.matched_ratio_or": {
@@ -10200,10 +10200,10 @@
       "tier": "about",
       "note": "within-(user, matched relative-interval band) MH odds of clearing, post-success vs post-lapse — schedule-invariant, all eras pooled",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.matched_ratio_or_post": {
@@ -10214,10 +10214,10 @@
       "tier": "about",
       "note": "…and on serves after it settled",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.matched_ratio_or_pre": {
@@ -10228,10 +10228,10 @@
       "tier": "about",
       "note": "the same contrast on serves before the first-success step entered the schedule",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.matched_step_interval": {
@@ -10242,10 +10242,10 @@
       "tier": "about",
       "note": "interval multiplier the matched contrast implies at the post-lapse operating rate",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.mh_plateau_or_sd": {
@@ -10256,10 +10256,10 @@
       "tier": "about",
       "note": "separation of the second success from the first, in sd, within user",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.mh_step_or_sd": {
@@ -10270,10 +10270,10 @@
       "tier": "about",
       "note": "separation of the post-success from the post-lapse state, in sd, within user",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.no_post_success_users_pct": {
@@ -10284,10 +10284,10 @@
       "tier": "about",
       "note": "users with no post-success rows inside the window the on-device model trains on",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.pooled_or_min10": {
@@ -10298,10 +10298,10 @@
       "tier": "about",
       "note": "pooled within-user post-lapse/post-success odds ratio, users with at least 10 events in each cell",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.pooled_or_min20": {
@@ -10312,10 +10312,10 @@
       "tier": "about",
       "note": "pooled within-user post-lapse/post-success odds ratio, users with at least 20 events in each cell",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.pooled_or_min5": {
@@ -10326,10 +10326,10 @@
       "tier": "about",
       "note": "pooled within-user post-lapse/post-success odds ratio, users with at least 5 events in each cell",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.post_success_rows_median": {
@@ -10340,10 +10340,10 @@
       "tier": "about",
       "note": "median post-success rows per user inside that same window",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.recalibration_overspread": {
@@ -10354,10 +10354,10 @@
       "tier": "about",
       "note": "reciprocal of that slope: how many times too wide the model's spread is",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.recalibration_slope": {
@@ -10368,10 +10368,10 @@
       "tier": "about",
       "note": "held-out Platt slope on the retention model's own log-odds, split by user",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_clear_high": {
@@ -10382,10 +10382,10 @@
       "tier": "about",
       "note": "highest post-lapse clear rate across those same bins",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_clear_low": {
@@ -10396,10 +10396,10 @@
       "tier": "about",
       "note": "lowest post-lapse clear rate across elapsed-gap bins from 0.5 to 16 days",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_clear_poststep": {
@@ -10410,10 +10410,10 @@
       "tier": "about",
       "note": "post-lapse clear rate over the same serves — the parity target",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_clear_rate": {
@@ -10424,10 +10424,10 @@
       "tier": "about",
       "note": "pooled post-lapse clear rate, against the 0.80 window-open ceiling",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_composition_points": {
@@ -10438,10 +10438,10 @@
       "tier": "about",
       "note": "post-lapse clear-rate points, users who reach the next rung minus users who never do; negative means composition suppresses the step",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung0_gap_trend_points": {
@@ -10452,10 +10452,10 @@
       "tier": "about",
       "note": "post-lapse clear-rate points per doubling of the elapsed gap over those bins; positive is a rise, not decay",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung1_clear_poststep": {
@@ -10466,10 +10466,10 @@
       "tier": "about",
       "note": "realized clear of first-rung serves since the step settled",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung_step_logodds_rise": {
@@ -10480,10 +10480,10 @@
       "tier": "about",
       "note": "rise in mean cold-solve log-odds from the post-lapse to the post-success state",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung_step_model_visible_share": {
@@ -10494,10 +10494,10 @@
       "tier": "about",
       "note": "that multiplier as a share of the interval correction the realized rates require at the first success",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung_step_model_visible_stability": {
@@ -10508,10 +10508,10 @@
       "tier": "about",
       "note": "stability multiplier the difficulty term already draws from that rise",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.rung_up_clear_prestep": {
@@ -10522,10 +10522,10 @@
       "tier": "about",
       "note": "realized clear of rung >= 1 serves scheduled without the step — the diagnosis-era anchor",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "recall.step_form_gain_nats": {
@@ -10536,10 +10536,10 @@
       "tier": "about",
       "note": "held-out nats a first-success step buys over the shipped linear streak term",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "regularization.both_off_cost_final_mnat": {
@@ -11397,59 +11397,59 @@
       }
     },
     "sefloor.dan_min": {
-      "value": 1.0601113569310219,
+      "value": 1.0885366536657297,
       "fmt": ".2f",
-      "text": "1.06",
+      "text": "1.09",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "tightest SE floor over the dan range, in ranks — knots in [+0, +9) in internal rank, the 1d…9d bands",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "sefloor.kyu_vs_dan_ratio": {
-      "value": 1.72987990970596,
+      "value": 1.6716450566849121,
       "fmt": ".1f",
       "text": "1.7",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "mean floor over the middle kyus ÷ mean floor over the dan range, each an unweighted mean over that region's knots ([-15, -5) in internal rank, the 15k…6k bands; [+0, +9) in internal rank, the 1d…9d bands) — the TYPICAL kyu-vs-dan comparison, not the extremes",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "sefloor.midkyu_max": {
-      "value": 2.059913283792704,
+      "value": 2.0241772799360627,
       "fmt": ".2f",
-      "text": "2.06",
+      "text": "2.02",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "loosest SE floor over the middle kyus, in ranks — knots in [-15, -5) in internal rank, the 15k…6k bands",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "sefloor.spread_ratio": {
-      "value": 1.9431102877305897,
+      "value": 1.8595398447259375,
       "fmt": ".1f",
       "text": "1.9",
       "producer": "ablations.curve_shape_figures",
       "tier": "about",
       "note": "loosest middle-kyu floor ÷ tightest dan-range floor — the spread between the extremes a constant floor would have to cover",
       "measured": {
-        "at": "2026-11-20T00:11:00Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.attempts": {
@@ -11488,10 +11488,10 @@
       "tier": "about",
       "note": "clear rate over positions 101-300; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.clear_25_100": {
@@ -11502,10 +11502,10 @@
       "tier": "about",
       "note": "clear rate over positions 26-100; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.clear_after300": {
@@ -11516,10 +11516,10 @@
       "tier": "about",
       "note": "clear rate past position 300; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history. Also the rate quoted for users past their first few hundred problems — the same population",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.clear_first25": {
@@ -11530,10 +11530,10 @@
       "tier": "about",
       "note": "clear rate over positions 1-25; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.fitted_ceiling": {
@@ -11544,10 +11544,10 @@
       "tier": "about",
       "note": "1 − the SHIPPED global lapse: the upper asymptote of the fitted response curve, which no bin of finite gap reaches",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gap_100_300": {
@@ -11558,10 +11558,10 @@
       "tier": "about",
       "note": "mean rating gap over positions 101-300; mean of (the player's own anchor rating − the problem's shipped rating) in rating units, positive when the problem sits BELOW the player; the anchor is their 80%-clear rating fitted over their WHOLE first-time history, so a player needs at least 20 rated attempts and a mixed record to enter; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gap_25_100": {
@@ -11572,10 +11572,10 @@
       "tier": "about",
       "note": "mean rating gap over positions 26-100; mean of (the player's own anchor rating − the problem's shipped rating) in rating units, positive when the problem sits BELOW the player; the anchor is their 80%-clear rating fitted over their WHOLE first-time history, so a player needs at least 20 rated attempts and a mixed record to enter; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gap_after300": {
@@ -11586,10 +11586,10 @@
       "tier": "about",
       "note": "mean rating gap past position 300; mean of (the player's own anchor rating − the problem's shipped rating) in rating units, positive when the problem sits BELOW the player; the anchor is their 80%-clear rating fitted over their WHOLE first-time history, so a player needs at least 20 rated attempts and a mixed record to enter; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gap_first25": {
@@ -11600,10 +11600,10 @@
       "tier": "about",
       "note": "mean rating gap over positions 1-25; mean of (the player's own anchor rating − the problem's shipped rating) in rating units, positive when the problem sits BELOW the player; the anchor is their 80%-clear rating fitted over their WHOLE first-time history, so a player needs at least 20 rated attempts and a mixed record to enter; first-time attempts, one row per (user, problem), by 1-based position in the user's own first-time history",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_clear_above2": {
@@ -11614,10 +11614,10 @@
       "tier": "about",
       "note": "clear rate where the player sits more than 2 rating units ABOVE the problem (gap >= 2); first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_clear_below2": {
@@ -11628,10 +11628,10 @@
       "tier": "about",
       "note": "clear rate where the player sits more than 2 rating units BELOW the problem (gap < -2); first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_clear_zero": {
@@ -11642,10 +11642,10 @@
       "tier": "about",
       "note": "clear rate within 0.1 of a rating unit of zero gap; in-sample, the player's anchor being fitted on these same attempts; first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_inversions": {
@@ -11656,10 +11656,10 @@
       "tier": "about",
       "note": "adjacent gap bins across the whole ladder whose clear rate FALLS as the gap rises; 0 is the monotone rise the response model implies",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_se_above2": {
@@ -11670,10 +11670,10 @@
       "tier": "about",
       "note": "± on serve.gapbin_clear_above2; first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_se_below2": {
@@ -11684,10 +11684,10 @@
       "tier": "about",
       "note": "± on serve.gapbin_clear_below2; first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.gapbin_se_zero": {
@@ -11698,10 +11698,10 @@
       "tier": "about",
       "note": "± on serve.gapbin_clear_zero; first-time clear rate in one bin of (player anchor rating − problem rating), bins half-open [lo, hi) in rating units; ± is the binomial standard error of that bin",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.lapse_bound": {
@@ -11712,10 +11712,10 @@
       "tier": "about",
       "note": "largest global lapse the log admits: no attempt can clear more often than 1 − lapse, so the top gap bin's clear rate bounds it from above at 1 − that rate",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.lapse_headroom": {
@@ -11726,66 +11726,66 @@
       "tier": "about",
       "note": "the log's lapse bound ÷ the shipped lapse — how far inside the bound the fitted value sits",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_const_over3_pct": {
-      "value": 0.6672,
+      "value": 0.6561333333333333,
       "fmt": "%.0f",
-      "text": "67",
+      "text": "66",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "share served more than 3 ranks above true rank under a constant margin of 5 (simulated 20k, first 30 first-time attempts, 2000 seeded runs on the shipped 9×9 corpus)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_const_over5_pct": {
-      "value": 0.46173333333333333,
+      "value": 0.44376666666666664,
       "fmt": "%.0f",
-      "text": "46",
+      "text": "44",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "share served more than 5 ranks above true rank under a constant margin of 5 (simulated 20k, first 30 first-time attempts, 2000 seeded runs on the shipped 9×9 corpus)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_count_over3_pct": {
-      "value": 0.9239166666666667,
+      "value": 0.91815,
       "fmt": "%.0f",
       "text": "92",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "share served more than 3 ranks above true rank under a margin growing with the attempt count (simulated 20k, first 30 first-time attempts, 2000 seeded runs on the shipped 9×9 corpus)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_dan_attempts": {
-      "value": 32,
+      "value": 34,
       "fmt": "d",
-      "text": "32",
+      "text": "34",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "first-time attempts before an unlimited-strength solver's SHOWN rank reaches 1 dan, under the shipped serve-gap cap",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_dan_attempts_const": {
@@ -11796,52 +11796,52 @@
       "tier": "about",
       "note": "the same under a constant margin of 5",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_dan_attempts_count": {
-      "value": 32,
+      "value": 34,
       "fmt": "d",
-      "text": "32",
+      "text": "34",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "the same under a margin growing with the attempt count",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_over3_pct": {
-      "value": 0.4671166666666667,
+      "value": 0.42983333333333335,
       "fmt": "%.0f",
-      "text": "47",
+      "text": "43",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "share served more than 3 ranks above true rank under the shipped serve-gap cap (simulated 20k, first 30 first-time attempts, 2000 seeded runs on the shipped 9×9 corpus)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.onboard_over5_pct": {
-      "value": 0.3252,
+      "value": 0.2963166666666667,
       "fmt": "%.0f",
-      "text": "33",
+      "text": "30",
       "producer": "ablations.client_estimator_figures",
       "tier": "about",
       "note": "share served more than 5 ranks above true rank under the shipped serve-gap cap (simulated 20k, first 30 first-time attempts, 2000 seeded runs on the shipped 9×9 corpus)",
       "measured": {
-        "at": "2026-11-20T00:12:19Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "serve.overplay_bottom_points": {
@@ -13196,52 +13196,52 @@
       "tier": "about",
       "note": "simulated new accounts, every answer correct, split evenly over the two board sizes",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.ranks_per_win_5k": {
-      "value": 1.0333762676417075,
+      "value": 1.0201408168455055,
       "fmt": ".2f",
-      "text": "1.03",
+      "text": "1.02",
       "producer": "ablations.streak_climb_figures",
       "tier": "about",
       "note": "ranks the shown rank gains per win from the cold start to 5k, median over the accounts",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.served_gap_5k": {
-      "value": 7.320789989930853,
+      "value": 7.153314283910248,
       "fmt": ".1f",
-      "text": "7.3",
+      "text": "7.2",
       "producer": "ablations.streak_climb_figures",
       "tier": "about",
       "note": "ranks the problem served at the win that reaches 5k sits above the shown rank, median over the accounts",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.start_kyu": {
-      "value": 17,
+      "value": 18,
       "fmt": "d",
-      "text": "17",
+      "text": "18",
       "producer": "ablations.streak_climb_figures",
       "tier": "about",
       "note": "the kyu band a brand-new account is shown in (its cold-start shown rank, as a kyu number)",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.wins_5k": {
@@ -13252,38 +13252,38 @@
       "tier": "about",
       "note": "consecutive correct answers from an empty history until the shown rank first reaches 5k, median over the simulated accounts",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.wins_5k_hi": {
-      "value": 13,
+      "value": 14,
       "fmt": "d",
-      "text": "13",
+      "text": "14",
       "producer": "ablations.streak_climb_figures",
       "tier": "about",
       "note": "the most of those accounts took to reach 5k",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "streak.wins_5k_lo": {
-      "value": 11,
+      "value": 12,
       "fmt": "d",
-      "text": "11",
+      "text": "12",
       "producer": "ablations.streak_climb_figures",
       "tier": "about",
       "note": "the fewest of those accounts took to reach 5k",
       "measured": {
-        "at": "2026-11-27T11:26:50Z",
-        "git": "6307dd344+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "swing.pass_only_baseline": {
@@ -13294,10 +13294,10 @@
       "tier": "about",
       "note": "published problems whose only resolved refutation is the pass, so excluding it would leave no ownership-swing measurement at all",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "swing.pass_outranks_stones_pct": {
@@ -13308,10 +13308,332 @@
       "tier": "about",
       "note": "share of the published problems where a resolved pass is the swing baseline over at least one resolved stone move",
       "measured": {
-        "at": "2026-11-20T00:10:46Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.cap10_nats": {
+      "value": 0.270255917931022,
+      "fmt": "+.1f",
+      "text": "+0.3",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "a ten-minute cap less the shipped cap, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.cap2_nats": {
+      "value": 1.284441347949541,
+      "fmt": "+.1f",
+      "text": "+1.3",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "a two-minute cap on the recorded time less the shipped cap, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.center_ranks": {
+      "value": -0.5915739845313961,
+      "fmt": "+.2f",
+      "text": "-0.59",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "the shipped centre — the typical shift time credits cause, taken back out — in ranks at the curve's mean steepness",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.exponential_hi": {
+      "value": 31.08259613816502,
+      "fmt": "+.1f",
+      "text": "+31.1",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.exponential_lo": {
+      "value": 6.5619176560722465,
+      "fmt": "+.1f",
+      "text": "+6.6",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.exponential_nats": {
+      "value": 18.494045189918005,
+      "fmt": "+.1f",
+      "text": "+18.5",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "a credit exponential in the ratio of time to clock less the shipped logarithmic one, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.median_vs_plain_nats": {
+      "value": -42.667939088420745,
+      "fmt": "+.1f",
+      "text": "-42.7",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "the per-player median-time form less no time adjustment, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.minutes_hi": {
+      "value": 24.07223983614971,
+      "fmt": "+.1f",
+      "text": "+24.1",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.minutes_lo": {
+      "value": -11.001112274466088,
+      "fmt": "+.1f",
+      "text": "-11.0",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.minutes_nats": {
+      "value": 6.19046622343067,
+      "fmt": "+.1f",
+      "text": "+6.2",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "a credit linear in the minutes beyond the clock less the shipped logarithmic one, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.nocap_hi": {
+      "value": 12.416015219652968,
+      "fmt": "+.1f",
+      "text": "+12.4",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.nocap_lo": {
+      "value": 0.14618092208629413,
+      "fmt": "+.1f",
+      "text": "+0.1",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.nocap_nats": {
+      "value": 6.290500292098914,
+      "fmt": "+.1f",
+      "text": "+6.3",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "no cap on the recorded time less the shipped cap, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.strength": {
+      "value": 0.0788,
+      "fmt": ".3f",
+      "text": "0.079",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "the shipped time credit's strength: a win ten times slower than the clock scores ten to the minus this",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_median_hi": {
+      "value": -16.842312609845926,
+      "fmt": "+.1f",
+      "text": "-16.8",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_median_lo": {
+      "value": -68.71589585896307,
+      "fmt": "+.1f",
+      "text": "-68.7",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_median_nats": {
+      "value": -43.1875697074524,
+      "fmt": "+.1f",
+      "text": "-43.2",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "the time credit less the per-player form (a fitted slope on the log of the player's median solve time), same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_plain_hi": {
+      "value": -35.62647672085742,
+      "fmt": "+.1f",
+      "text": "-35.6",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_plain_lo": {
+      "value": -137.59237469195688,
+      "fmt": "+.1f",
+      "text": "-137.6",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.vs_plain_nats": {
+      "value": -85.85550879587313,
+      "fmt": "+.1f",
+      "text": "-85.9",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "the time credit less no time adjustment: held-out negative log-likelihood summed over the rank mapping's anchors, in nats, user-wise 5-fold cross-validation (negative = the first predicts held-out declared ranks better)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.win_only_hi": {
+      "value": 13.130272458358062,
+      "fmt": "+.1f",
+      "text": "+13.1",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…and upper end",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.win_only_lo": {
+      "value": 0.43747067422066294,
+      "fmt": "+.1f",
+      "text": "+0.4",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "…its 95% interval's lower end (users resampled)",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
+      }
+    },
+    "timecredit.win_only_nats": {
+      "value": 6.717310679229112,
+      "fmt": "+.1f",
+      "text": "+6.7",
+      "producer": "ablations.time_credit_figures",
+      "tier": "methodology",
+      "note": "a credit on slow wins alone less the shipped two-sided credit, same unit",
+      "measured": {
+        "at": "2026-11-29T02:16:53Z",
+        "git": "e6093e361+dirty",
+        "db_max_id": 753012,
+        "data_version": "a997efbad9186080"
       }
     },
     "window.span_max_days": {
@@ -13322,10 +13644,10 @@
       "tier": "about",
       "note": "longest span in days of a FULL rank-estimator window — the 250 most recent first-time attempts — over the users who have that many; bounded from above by the length of the log",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "window.span_median_days": {
@@ -13336,10 +13658,10 @@
       "tier": "about",
       "note": "median span in days of a FULL rank-estimator window — the 250 most recent first-time attempts — over the users who have that many",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "window.span_over_90d": {
@@ -13350,10 +13672,10 @@
       "tier": "about",
       "note": "share of those users whose window spans more than 90 days; span in days of a FULL rank-estimator window — the 250 most recent first-time attempts — over the users who have that many",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     },
     "window.span_p75_days": {
@@ -13364,10 +13686,10 @@
       "tier": "about",
       "note": "upper-quartile span in days of a FULL rank-estimator window — the 250 most recent first-time attempts — over the users who have that many",
       "measured": {
-        "at": "2026-11-20T00:10:51Z",
-        "git": "bd77b1fe8+dirty",
+        "at": "2026-11-29T01:24:08Z",
+        "git": "e6093e361+dirty",
         "db_max_id": 753012,
-        "data_version": "e91fce3f9a694b22"
+        "data_version": "a997efbad9186080"
       }
     }
   },

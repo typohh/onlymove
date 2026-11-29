@@ -55,9 +55,10 @@ Inputs (run `pipeline.fetch_database` first to refresh the dump):
   ratings/rating_to_rank.json                M  (shared rating→rank curve)
   ratings/rank_map.json                      per-server internal↔server knots
 
-Server ranks are always time-adjusted (the onlymove header rank stays raw), the
-same dock the PWA shows: a solver slower than typical for their rank reads weaker
-on a timed server. Users without enough timed novel attempts keep the raw rank.
+Server ranks are always time-adjusted (the onlymove header rank stays raw), by the
+same time credit the PWA applies: each attempt is scored against the clock before the
+rating is fitted, so a solver slower than the clock reads weaker on a timed server.
+A user with no recorded solve times keeps the raw rank.
 
 Usage:
   ./.venv/bin/python3 -m ablations.check_mapped_vs_declared_rank --list
@@ -84,14 +85,14 @@ if PROJECT_ROOT not in sys.path:
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.rank_surveys import (  # noqa: E402
     SERVERS, SQL_PATH_DEFAULT, VERIFIED_SERVERS, is_verified_active,
-    latest_per_user_server, load_attempts_for_users, load_rank_surveys, rank_band,
+    latest_per_user_server, load_rank_surveys, rank_band,
     value_to_rank, verified_rank_value, verified_tier_rank,
-    TIME_ADJUST_AFK_CAP_MS, TIME_ADJUST_MIN_TIMED, WORKING_SET,
-    load_user_median_solve_minutes,
 )
 from pipeline.map_rating_to_rank import (  # noqa: E402
     EPS_CONTAMINATION, SIZES, load_floors, load_ratings, load_slopes,
+    load_timed_attempts,
 )
+from utils.rating.time_credit import user_time_deltas  # noqa: E402
 from utils.rating.fit_rank_curves import (  # noqa: E402
     CALIBRATION_P, fit_user_rating, interp_extrap_vec,
 )
@@ -105,15 +106,12 @@ V2_DIR_DEFAULT = os.path.join(PROJECT_ROOT, "ratings")
 
 
 # --- Time adjustment (always on, mirrors the client) -----------------------
-# The PWA docks the *server-translated* rank (header onlymove rank stays raw):
-# practice here is untimed but server ranks are timed, so a solver slower than
-# typical FOR THEIR RANK overstates their timed strength. See
-# pwa/js/population-constants.js (timeAdjustDeltaRating) + rank-decomposition.js
-# (rankAfterRatingDelta). Feature must match user_median_log10_minutes in
-# fit_population_constants: non-repeat, time_used in (0, AFK cap], ≥MIN_TIMED.
-# The client takes this median over its WORKING SET — the unified most-recent
-# ANSWER_HISTORY_WORKING_SET attempts across both sizes (getMergedAnswerHistory),
-# repeats included — NOT whole history, so we mirror that window here.
+# The PWA time-adjusts the *server-translated* rank (header onlymove rank stays raw):
+# practice here is untimed but server ranks are timed, so each attempt is scored
+# against the clock before the rating is fitted (utils.rating.time_credit, twin of
+# pwa/shared/time-credit.js). This script rates a user over their whole first-time
+# history, where the client rates its rank window, so the two agree in kind and not
+# to the digit.
 
 
 def internal_to_server(server, internal_scalar, server_curves):
@@ -201,7 +199,7 @@ def _print_full_listing(df):
             print(f"{'user':<10}{'rating':>8}{'time':>8}{'onlymove':>9}{'declared':>9}"
                   f"{'predicted':>10}{'err':>7}  junk")
             for _, r in sub.iterrows():
-                tstr = f"{r['median_min']*60:.0f}s" if pd.notna(r['median_min']) else "-"
+                tstr = f"{r['time_delta']:+.2f}"
                 jstr = ("!" if r["p_junk"] > 0.5 else "") if pd.notna(r["p_junk"]) else ""
                 print(f"{r['prefix']:<10}{r['our_R']:>+8.2f}{tstr:>8}{r['our_label']:>9}"
                       f"{r['declared_rank']:>9}{r['pred_server_label']:>10}"
@@ -212,7 +210,7 @@ def _print_full_listing(df):
         print(f"{'user':<10}{'rating':>8}{'time':>8}{'onlymove':>9}{raw:>9}"
               f"{'as rank':>9}{'predicted':>10}{'err':>7}  last game")
         for _, r in sub.iterrows():
-            tstr = f"{r['median_min']*60:.0f}s" if pd.notna(r['median_min']) else "-"
+            tstr = f"{r['time_delta']:+.2f}"
             print(f"{r['prefix']:<10}{r['our_R']:>+8.2f}{tstr:>8}{r['our_label']:>9}"
                   f"{r['declared_rank']:>9}{r['declared_scalar']:>+9.2f}"
                   f"{r['pred_server_scalar']:>+10.2f}{r['err_server']:>+7.1f}"
@@ -465,13 +463,11 @@ def main(argv=None):
                          "grouped by ranking system (in each server's own rank "
                          "units), in addition to the aggregate stats.")
     ap.add_argument("--time-recenter", action="store_true",
-                    help="Demean the time-dock over the survey cohort (the fleet-fit "
-                         "g0,g1 line has a non-zero mean residual on survey users, "
-                         "leaking a uniform bias). Keeps the within-cohort precision "
-                         "gain, drops the mean shift.")
+                    help="Demean the time adjustment over the survey cohort: keeps "
+                         "what it resolves between users, drops its mean shift.")
     ap.add_argument("--sqlite",
                     default=DB_SQLITE,
-                    help="SQLite DB for per-user median solve time (--time-adjust).")
+                    help="SQLite DB the attempts and their solve times are read from.")
     args = ap.parse_args(argv)
 
     surveys = load_rank_surveys(args.sql)
@@ -491,48 +487,42 @@ def main(argv=None):
         sys.exit("No v2 per-problem ratings — run train_mirt first.")
     lapse = load_lapse(args.dir)   # global 4PL ceiling λ — match the client / anchor
 
-    # first_time_only: match the production anchor (and the client's first-time-only
-    # rank estimator) — repeats' spaced-repetition success would inflate the 80%-clear
+    # First-time attempts, as the production anchor and the client's rank estimator
+    # take them — repeats' spaced-repetition success would inflate the 80%-clear
     # rating this diagnostic compares against declared ranks.
-    attempts = load_attempts_for_users(args.sql, set(surveys["user_id"].unique()),
-                                       first_time_only=True)
-
-    # user_internal: the raw onlymove rank (the header value); never time-adjusted.
-    # user_internal_adj: the rank that drives the SERVER translations — the onlymove
-    #   rank plus the time dock. Mirrors the PWA (rank-translation.js): the onlymove
-    #   header stays raw, every server map (EGF included) translates from the docked
-    #   index, so a slow solver reads weaker on a (timed) server than on onlymove.
-    user_internal = {}      # prefix8 -> raw onlymove rank scalar
-    user_internal_adj = {}  # prefix8 -> docked rank feeding the server maps
-    user_R = {}
-    for uid in surveys["user_id"].unique():
-        pref = uid[:8]
-        pooled = []
-        for s in SIZES:
-            pooled.extend(attempts.get((pref, s), []))
-        if len(pooled) < args.min_attempts:
-            continue
-        R, n = fit_user_rating(pooled, merged_ratings, min_n=args.min_attempts,
-                               slopes=merged_slopes, floors=merged_floors, lapse=lapse)
-        if R is not None and n >= args.min_attempts:
-            user_R[pref] = R
-            user_internal[pref] = apply_M(R, m_ratings, m_internal)
-            user_internal_adj[pref] = user_internal[pref]  # default: no dock
-
-    # Time adjustment (always on): dock each user's SERVER rank by
-    # alpha·(log10 median solve min − expected-for-their-rank). Users without
-    # ≥MIN_TIMED timed novel attempts keep the raw rank (matching the client).
+    attempts = load_timed_attempts(args.sqlite, set(surveys["user_id"].unique()))
     ta = load_time_adjust(args.dir)
     if ta is None:
         sys.exit("No time_adjust block in population_constants.json.")
-    alpha, center = ta
-    med_min = load_user_median_solve_minutes(args.sqlite)
-    deltas = {}
-    for pref in user_R:
-        mm = med_min.get(pref)
-        if mm is None or mm <= 0:
+    time_delta = user_time_deltas(attempts, merged_ratings, merged_slopes, merged_floors,
+                                  lapse, ta, min_n=args.min_attempts)
+
+    # user_internal: the raw onlymove rank (the header value); never time-adjusted.
+    # user_internal_adj: the rank that drives the SERVER translations — the rating
+    #   fitted on TIME-CREDITED outcomes, as the mapping's anchors are. Mirrors the
+    #   PWA (rank-translation.js): the onlymove header stays raw, every server map
+    #   (EGF included) translates from the time-adjusted index, so a slow solver
+    #   reads weaker on a (timed) server than on onlymove.
+    user_internal = {}      # prefix8 -> raw onlymove rank scalar
+    user_internal_adj = {}  # prefix8 -> time-adjusted rank feeding the server maps
+    user_R = {}
+    deltas = {}             # prefix8 -> time-adjusted rating less the raw one
+
+    def rate(rows):
+        R, n = fit_user_rating(rows, merged_ratings, min_n=args.min_attempts,
+                               slopes=merged_slopes, floors=merged_floors, lapse=lapse)
+        return R if R is not None and n >= args.min_attempts else None
+
+    for uid in surveys["user_id"].unique():
+        pref = uid[:8]
+        if uid not in attempts or len(attempts[uid][1]) < args.min_attempts:
             continue
-        deltas[pref] = alpha * (np.log10(mm) - center)
+        R = rate(attempts[uid][1])
+        if R is None:
+            continue
+        user_R[pref] = R
+        user_internal[pref] = apply_M(R, m_ratings, m_internal)
+        deltas[pref] = time_delta[uid]
     if args.time_recenter and deltas:
         mean_delta = float(np.mean(list(deltas.values())))
         deltas = {p: d - mean_delta for p, d in deltas.items()}
@@ -600,7 +590,7 @@ def main(argv=None):
             "declared_rank": r["rank"],
             "declared_scalar": g,
             "our_R": user_R[pref],
-            "median_min": med_min.get(pref),   # working-set median novel solve min, or None
+            "time_delta": deltas[pref],   # time-adjusted rating less the raw one
             "our_internal": ours,
             "our_label": value_to_rank(ours),
             "our_internal_adj": ours_adj,

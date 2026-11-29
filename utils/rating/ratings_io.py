@@ -215,17 +215,22 @@ def declared_to_internal(server, declared_scalar, rank_map):
 
 
 def load_time_adjust(ratings_dir):
-    """(alpha, center) from the shipped population_constants.json, or None — the
-    log-time dock alpha·(log10 median solve minutes − center) that map_rating_to_rank
-    fits and pwa/js/population-constants.js applies. THESE TWO KEYS ARE THE SHIPPED
-    FORM: a reader gating on any other field silently gets no dock, which lands a
-    raw rating in a comparison that must be time-adjusted (see the consensus-mapping
-    note in CLAUDE.md)."""
+    """The shipped time credit {"beta", "cap_ms", "center", "clock": {"ratings",
+    "log10_min"}}
+    from population_constants.json, or None — what map_rating_to_rank fits and
+    pwa/shared/time-credit.js applies; utils.rating.time_credit scores attempts under
+    it. THIS IS THE SHIPPED FORM: a reader gating on any other field silently gets no
+    credit, which lands a raw rating in a comparison that must be time-adjusted (see
+    the consensus-mapping note in CLAUDE.md), so a block in another shape raises
+    rather than reading as absent."""
     with open(os.path.join(ratings_dir, "population_constants.json")) as f:
         ta = json.load(f).get("time_adjust")
     if not ta:
         return None
-    return (float(ta["alpha_per_log10_min"]), float(ta["center_log10_min"]))
+    return {"beta": float(ta["beta"]), "cap_ms": float(ta["cap_ms"]),
+            "center": float(ta["center"]),
+            "clock": {"ratings": [float(v) for v in ta["clock"]["ratings"]],
+                      "log10_min": [float(v) for v in ta["clock"]["log10_min"]]}}
 
 
 def read_problem_params(path):

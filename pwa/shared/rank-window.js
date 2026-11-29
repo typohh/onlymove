@@ -1,23 +1,26 @@
 // pwa/shared/rank-window.js
 //
 // The positional-linear WINDOW rank estimator — the live front-page rank — plus
-// the matching positional-weighted solve-time median, factored out of
+// the time adjustment taken over the same window, factored out of
 // rank-decomposition.js so the Cloudflare Worker (EGD leaderboard) and the browser
 // client run BIT-IDENTICAL rank code.
 //
 // Both consumers feed already-"flattened" attempts in INTERNAL-RANK space, sorted
-// oldest -> newest: { x, slope, correct(0/1), floor, kappa }. The client flattens
+// oldest -> newest: { x, slope, correct, floor, kappa, rating }. `correct` is the
+// plain outcome (0/1) everywhere except in the time-credited copies creditAttempts
+// builds, where it is a credit in [0, 1]. The client flattens
 // via rank-decomposition.js `flattenAttempts` (state/curve-aware); the Worker
 // flattens from its buffer + problem_params + the inlined M curve. Keeping the fit
 // itself here guarantees the two produce identical numbers.
 //
-// Imported helpers are pure + Worker-safe: sigmoid / weightedQuantile (math-utils.js
-// touches the `math` global only inside normCdf, never called here) and clearSpan
-// (irt.js, reads only the inlined population_constants.json).
+// Imported helpers are pure + Worker-safe: sigmoid (math-utils.js touches the `math`
+// global only inside normCdf, never called here), clearSpan (irt.js, reads only the
+// inlined population_constants.json) and the time credit (time-credit.js, import-free).
 
-import { sigmoid, weightedQuantile } from '../js/math-utils.js';
+import { sigmoid } from '../js/math-utils.js';
 import { interpExtrap } from './rank-math.js';
 import { clearSpan, clampFloor, clearKappa } from '../js/irt.js';
+import { timeCredit, timeAdjustUsable } from './time-credit.js';
 // Baked at build time, like irt.js's LAPSE — the population rank prior below is a
 // deployment constant, not runtime state, so both the client and the Worker get it
 // from the same inlined blob with no fetch and no injection seam.
@@ -58,7 +61,9 @@ export function slopeInRankSpace(rating, aP, curve) {
     return clampSlope(aP / Math.max(Math.abs(mSlope(rating, curve)), MSLOPE_FLOOR));
 }
 
-// One flattened attempt in internal-rank space: { x, slope, correct, floor, kappa }.
+// One flattened attempt in internal-rank space: { x, slope, correct, floor, kappa,
+// rating } — `rating` the raw rating x came from, which the time credit's clock is
+// read at.
 // `curve` is the attempt's size curve; `rating` its raw rating; `aP` its problemSlope;
 // `floorRaw` its problemFloor (3PL guessing floor). Returns null for an entry
 // missing any of them: every shipped problem carries all three, so such an entry
@@ -73,6 +78,7 @@ export function flattenAttempt(rating, aP, floorRaw, correct, curve) {
         correct: correct ? 1 : 0,
         floor,
         kappa: clearKappa(floor),
+        rating,
     };
 }
 
@@ -297,7 +303,12 @@ function attemptLogLik(a) {
         const praw = sigmoid(a.slope * (PRIOR_X[i] - a.x) + a.kappa);
         let p = a.floor + span * praw;
         if (p < 1e-9) p = 1e-9; else if (p > 1 - 1e-9) p = 1 - 1e-9;
-        ll[i] = a.correct ? Math.log(p) : Math.log(1 - p);
+        // A plain outcome takes its own branch, so the untimed estimate is the same
+        // arithmetic it always was; a time credit strictly between 0 and 1 is the
+        // Bernoulli log-likelihood at a fractional outcome.
+        const y = a.correct;
+        ll[i] = y === 1 ? Math.log(p) : y === 0 ? Math.log(1 - p)
+            : y * Math.log(p) + (1 - y) * Math.log(1 - p);
     }
     LL_CACHE.set(a, ll);
     return ll;
@@ -467,26 +478,73 @@ function estimateFromWindow(attempts) {
     };
 }
 
-// Positional-weighted median of a per-attempt series over the SAME last-WIN_CAP
-// window and the SAME (M − age)/M weights as the rank fit. `values` is per-attempt
-// (oldest -> newest, novel-only, aligned 1:1 with the rank window); non-finite or
-// <= 0 entries are treated as missing (zero weight, and don't count toward the
-// minimum — there is deliberately NO upper cap, since a median is robust to a few
-// idle-tab outliers). Returns the weighted median, or null when fewer than
-// `minCount` valid values. Client + Worker share it so the time-adjustment matches.
-export function weightedMedianOverWindow(values, minCount) {
-    const M = Math.min(values.length, WIN_CAP);
-    const pairs = [];
-    let total = 0;
-    for (let j = values.length - 1, age = 0; j >= 0 && age < WIN_CAP; j--, age++) {
-        const v = values[j];
-        if (Number.isFinite(v) && v > 0) {
-            const w = (M - age) / M;
-            pairs.push({ v, w });
-            total += w;
-        }
+// --- The time adjustment ---------------------------------------------------------
+// Practice is untimed and a server rank is earned under a clock, so every server
+// translation reads the user where their attempts land once each is scored against
+// the clock (time-credit.js): the SAME window, the SAME weights and the SAME
+// posterior as the rank itself, over time-credited outcomes instead of plain ones.
+// The difference is handed back in RATING units, which is the form every consumer
+// stores and applies (rankAfterRatingDelta / addTimeDockToInternalRank): it is exact
+// at the posterior mean it was taken at, and carries onto the shown rank beside it.
+//
+// Credits pull nearly every rating down (far more wins are slow than losses are
+// fast), by an amount that says nothing about the player. That typical shift is the
+// constants' `center` (rating units, negative), and it is taken back out in
+// proportion to the weighted share of the window that carries a time — an untimed
+// attempt was never shifted. So a player of typical pace is adjusted by nothing, a
+// window with no recorded times by exactly nothing, and the untimed rank and the
+// time-adjusted one sit on one curve. utils/rating/time_credit.py states the same
+// rule for the anchors the curve is fitted on (rate_credited).
+const TIME_ADJUST = timeAdjustUsable(POPULATION_CONSTANTS.time_adjust)
+    ? POPULATION_CONSTANTS.time_adjust : null;
+
+// A history with each outcome time-credited: { plain, credited, timed }, all aligned
+// 1:1 with `attempts` (oldest -> newest). `timesMs[i]` is attempt i's recorded solve
+// time (missing / non-finite / <= 0 = untimed, which keeps the plain outcome and is
+// flagged 0 in `timed`). An attempt whose credit IS its plain outcome is the same
+// object in both arrays, so its cached likelihood is shared. null when no usable
+// time_adjust constants shipped. Build it ONCE per history and read windows off it
+// (windowTimeDeltaRating): the credited copies are what the per-attempt likelihood
+// cache is keyed on.
+export function creditAttempts(attempts, timesMs) {
+    if (!TIME_ADJUST) return null;
+    const credited = new Array(attempts.length);
+    const timed = new Uint8Array(attempts.length);
+    for (let i = 0; i < attempts.length; i++) {
+        const a = attempts[i];
+        const t = timesMs[i];
+        timed[i] = Number.isFinite(t) && t > 0 ? 1 : 0;
+        const y = timeCredit(a.correct, t, a.rating, TIME_ADJUST);
+        credited[i] = y === a.correct ? a : { ...a, correct: y };
     }
-    if (pairs.length < minCount || total <= 0) return null;
-    pairs.sort((a, b) => a.v - b.v);
-    return weightedQuantile(pairs, total, 0.5);
+    return { plain: attempts, credited, timed };
+}
+
+// The time adjustment in RATING units over the window ENDING at attempt index `end`
+// (exclusive; the whole history by default) of a creditAttempts result, `curve` the
+// M curve {ratings, ranks} the attempts were flattened through. The window is put
+// through the posterior twice, time-credited and plain, each mean is read back
+// through M, and from their difference the centre is taken back out at the window's
+// weighted timed share — the rating the clock takes off this player beyond what it
+// takes off everyone (or, for a fast solver, gives back). Exactly 0 for a window
+// with no recorded times.
+export function windowTimeDeltaRating(credit, curve, end = credit.plain.length) {
+    const lo = Math.max(0, end - WIN_CAP);
+    const M = end - lo;
+    let same = true, share = 0, total = 0;
+    for (let j = end - 1, age = 0; j >= lo; j--, age++) {
+        const w = (M - age) / M;
+        total += w;
+        if (credit.timed[j]) share += w;
+        if (credit.plain[j] !== credit.credited[j]) same = false;
+    }
+    if (!(share > 0)) return 0;
+    let shift = 0;
+    if (!same) {
+        const raw = windowMLE(credit.plain.slice(lo, end)).R;
+        const timed = windowMLE(credit.credited.slice(lo, end)).R;
+        shift = interpExtrap(timed, curve.ranks, curve.ratings)
+            - interpExtrap(raw, curve.ranks, curve.ratings);
+    }
+    return shift - TIME_ADJUST.center * (share / total);
 }

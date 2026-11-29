@@ -17,10 +17,12 @@ Server views (`--server`)
 The Rank tab can show the line as it would read ON A SERVER. `--server OnlyMove`
 (default) is the raw internal rank. `--server EGF` (or Fox/GoQuest/OGS/… from
 rank_map.json) applies, exactly as `stats-ui.js::buildRatingHistoryChart` does:
-  1. a TIME ADJUSTMENT (untimed practice here vs timed server play): per point
-     delta = alpha·(log10(med_solve_min(t)) − (g0 + g1·S(t)))  [RATING units],
-     med_solve_min(t) the 30-day-kernel median solve time, shrunk toward the
-     whole-history median in log space; alpha/g0/g1 = population_constants.time_adjust;
+  1. a TIME ADJUSTMENT (untimed practice here vs timed server play): per point,
+     the 80%-clear rating over the trailing TIME_WINDOW first-time attempts fitted
+     on TIME-CREDITED outcomes less the same fit on plain ones [RATING units]
+     (utils.rating.time_credit; constants = population_constants.time_adjust). The
+     client takes it over the same window under its rank posterior and positional
+     weights, so this agrees with the chart in kind and not to the digit;
   2. a rank-map translation: S' = M(M⁻¹(S) + delta), then through that server's
      coupling curve. OUR rank is the hub and every server INCLUDING EGF is an
      ordinary coupling off it, so "EGF" vs "OnlyMove" differ by the time
@@ -72,13 +74,11 @@ if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
 from utils.paths import DB_SQLITE  # noqa: E402
-from utils.rating.fit_rank_curves import interp_extrap  # noqa: E402
+from utils.rating.fit_rank_curves import fit_user_rating, interp_extrap  # noqa: E402
 from utils.rating.ratings_io import (  # noqa: E402
     internal_to_server, load_rank_map, load_size_value_maps, load_time_adjust,
 )
-from utils.rating.rank_surveys import (  # noqa: E402
-    TIME_ADJUST_AFK_CAP_MS, TIME_ADJUST_MIN_TIMED,
-)
+from utils.rating.time_credit import credit_attempts, rate_credited  # noqa: E402
 
 # --- client constants (ports of pwa/js/{irt,rank-decomposition,rank-translation}.js) ---
 SIZES = ("9", "13")
@@ -109,10 +109,8 @@ NEAR_RANK_P_HI = 0.95
 LOGIT_80 = math.log(0.8 / 0.2)
 NEAR_RANK_L = math.log(NEAR_RANK_P_HI / (1 - NEAR_RANK_P_HI)) - LOGIT_80  # ~1.558
 
-# time adjustment (stats-ui.js makeMedianSolveMinutesAt / population-constants.js);
-# the window/cap constants are shared with the rank tools via rank_surveys.
-TIME_ADJUST_TAU_MS = 30 * DAY_MS
-TIME_ADJUST_SHRINK_ESS = 8
+# time adjustment: the client's rank window (WIN_CAP in pwa/shared/rank-window.js)
+TIME_WINDOW = 250
 
 ONLYMOVE = "OnlyMove"
 DB_DEFAULT = DB_SQLITE
@@ -354,48 +352,40 @@ class Smoother:
 
 
 # ---------------------------------------------------------------------------
-# Time-adjustment median (port of stats-ui.js makeMedianSolveMinutesAt)
+# Time adjustment (the time credit over the trailing rank window)
 # ---------------------------------------------------------------------------
-def make_median_solve_minutes_at(time_pts):
-    """time_pts: sorted [(t_ms, time_used_ms)] non-repeat, 0<t<=cap. Returns a
-    callable t->median solve MINUTES (30d kernel, shrunk to global), or None."""
-    pts = [(t, v) for t, v in time_pts if v and 0 < v <= TIME_ADJUST_AFK_CAP_MS]
-    if len(pts) < TIME_ADJUST_MIN_TIMED:
+def make_time_delta_at(rows, rs, ta, lapse):
+    """rows: load_rows' first-time attempts, ascending. Returns a callable
+    t -> the time adjustment in RATING units over the trailing TIME_WINDOW attempts
+    up to t (the rating on time-credited outcomes, centre taken back out, less the
+    rating on plain ones), or None when there are no constants or no recorded
+    times. 0 where the window is too thin to rate."""
+    if ta is None or not any(r[4] and r[4] > 0 for r in rows):
         return None
-    pts.sort(key=lambda p: p[0])
-    ts = np.array([p[0] for p in pts], float)
-    vs = np.array([p[1] for p in pts], float)
-    global_med = float(np.median(vs))
-    global_log = math.log10(global_med / 60000.0)
+    ratings, slopes, floors = {}, {}, {}
+    for size in SIZES:
+        ratings.update(rs.ratings[size]); slopes.update(rs.slopes[size])
+        floors.update(rs.floors[size])
+    ts = np.array([parse_ts(r[3]) for r in rows], float)
+    plain = [(r[0], 1 if r[2] else 0) for r in rows]
+    ms = np.array([float(r[4]) if r[4] else np.nan for r in rows], float)
+    credited = credit_attempts({"u": (ts, plain, ms)}, ratings, ta)["u"][1]
+    kw = dict(slopes=slopes, floors=floors, lapse=lapse, min_n=MIN_ATTEMPTS)
+    cache = {}
 
     def at(t):
-        d = (t - ts) / TIME_ADJUST_TAU_MS
-        m = np.abs(d) <= 4
-        if not m.any():
-            return 10 ** global_log
-        w = np.exp(-0.5 * d[m] * d[m])
-        W = float(w.sum())
-        if W <= 0 or m.sum() < 2:
-            return 10 ** global_log
-        ess = W * W / float((w * w).sum())
-        # weighted median in minute space
-        v = vs[m]
-        o = np.argsort(v)
-        vv, ww = v[o], w[o]
-        cum = np.cumsum(ww)
-        target = 0.5 * W
-        k = int(np.searchsorted(cum, target, side="left"))
-        if k == 0:
-            wmed = vv[0]
-        else:
-            wmed = vv[k - 1] + (vv[k] - vv[k - 1]) * ((target - cum[k - 1]) / ww[k])
-        local_log = math.log10(wmed / 60000.0)
-        wl = ess / (ess + TIME_ADJUST_SHRINK_ESS)
-        return 10 ** (wl * local_log + (1 - wl) * global_log)
-
+        hi = int(np.searchsorted(ts, t, side="right"))
+        if hi not in cache:
+            lo = max(0, hi - TIME_WINDOW)
+            raw, _ = fit_user_rating(plain[lo:hi], ratings, **kw)
+            adj, _ = rate_credited(credited[lo:hi], ratings, ta, **kw)
+            cache[hi] = 0.0 if raw is None or adj is None else adj - raw
+        return cache[hi]
     return at
 
 
+# ---------------------------------------------------------------------------
+# Data + features
 # ---------------------------------------------------------------------------
 def load_rows(db_path, user_id):
     con = sqlite3.connect(db_path)
@@ -461,22 +451,15 @@ def compute_variant(full, grid, apply_filter, lapse, linear=True):
     return sm, S_grid, seS_grid, effN_grid, S_at, effN_at, used, n_kept
 
 
-def time_deltas(S_vals, t_vals, med_at, ta, server):
+def time_deltas(S_vals, t_vals, delta_at, server):
     """Per-point time-adjust delta (rating units); 0 for OnlyMove / no time data.
-
-    `ta` is (alpha, center) from ratings_io.load_time_adjust — the shipped log-time
-    dock alpha·(log10 median minutes − center), the same arithmetic as
-    population-constants.js timeAdjustDeltaRating. The centre is a CONSTANT: the
-    retired rank-residualized form (an expected log-time linear in the user's own
-    skill) is not what map_rating_to_rank fits any more."""
+    `delta_at` is make_time_delta_at's callable."""
     out = np.zeros(len(S_vals))
-    if server == ONLYMOVE or med_at is None or ta is None:
+    if server == ONLYMOVE or delta_at is None:
         return out
-    alpha, center = ta
     for i, (S, t) in enumerate(zip(S_vals, t_vals)):
-        m = med_at(float(t))
-        if m and m > 0 and math.isfinite(S):
-            out[i] = alpha * (math.log10(m) - center)
+        if math.isfinite(S):
+            out[i] = delta_at(float(t))
     return out
 
 
@@ -523,10 +506,10 @@ def main():
         sys.exit(f"Only {len(ts)} matched first-time attempts (< {MIN_ATTEMPTS}).")
     full = Smoother(ts, x, slope, floor, kappa, y, lapse)
 
-    # time-adjust support (uses ALL first-time attempts' times, matched or not)
+    # time-adjust support: the time credit over the trailing rank window
     ta = load_time_adjust(args.dir)
-    med_at = make_median_solve_minutes_at(
-        [(parse_ts(r[3]), r[4]) for r in rows]) if server != ONLYMOVE else None
+    delta_at = (make_time_delta_at(rows, rs, ta, lapse)
+                if server != ONLYMOVE else None)
 
     t0, t1 = float(full.ts[0]), float(full.ts[-1])
     grid = np.linspace(t0, t1, max(2, int((t1 - t0) / DAY_MS) + 1))
@@ -541,9 +524,9 @@ def main():
           f"[server = {server}]")
     print(f"  ranking system: {os.path.relpath(args.dir, PROJECT_ROOT)}   LAPSE={lapse:.4f}")
     if server != ONLYMOVE:
-        if ta and med_at:
-            print(f"  time-adjust: alpha={ta[0]:+.3f}/log10min  "
-                  f"center={ta[1]:+.3f} log10min  (timed attempts available)")
+        if delta_at:
+            print(f"  time-adjust: credit strength {ta['beta']:.4f}, centre "
+                  f"{ta['center']:+.4f} rating  (timed attempts available)")
         else:
             print("  time-adjust: UNAVAILABLE (constants or timed data missing) "
                   "-> server view == identity")
@@ -565,11 +548,11 @@ def main():
          used, n_kept) = compute_variant(full, grid, do_filter, lapse,
                                           linear=not args.local_constant)
         # transform skill (+ band edges) to display space
-        d_grid = time_deltas(S_grid, grid, med_at, ta, server)
+        d_grid = time_deltas(S_grid, grid, delta_at, server)
         disp_grid = to_display(S_grid, d_grid, rs, server)
         disp_up = to_display(S_grid + seS_grid, d_grid, rs, server)
         disp_dn = to_display(S_grid - seS_grid, d_grid, rs, server)
-        d_at = time_deltas(S_at, full.ts, med_at, ta, server)
+        d_at = time_deltas(S_at, full.ts, delta_at, server)
         disp_at = to_display(S_at, d_at, rs, server)
         results[name] = dict(disp_grid=disp_grid, disp_up=disp_up, disp_dn=disp_dn,
                              effN_grid=effN_grid, disp_at=disp_at, effN_at=effN_at,

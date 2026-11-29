@@ -156,6 +156,37 @@ Panels `barrier`, `lr`, `penalty`, `levels`, `seeds`, `blocks`, `stopping`, `slo
 
 Reproduction: `./.venv/bin/python3 -m ablations.refit_<panel>_figures` for each panel above.
 
+## SOLVE TIME STAYS OUT OF THE FIT — MEASURED-REJECTED, DON'T RE-ATTEMPT — MEASURED 2026-11-29
+
+**The rank mapping scores each attempt against a clock (the time credit, `utils/rating/time_credit.py`; `methodology.md` §1.12). Putting the same information into the rating fit was tried three ways, and each loses.** None of this is a panel: `train_mirt.run()` has no knob for any of it, the arms ran from a copy of the trainer with the one change stated, and the figures are recorded as the reason no knob was added.
+
+**Credits as the training targets.** The real rows' training targets were replaced by the time credit at strength 0.1 (clock from the shipped ratings, a recorded time counted up to 180 s); held rows, calibration and every held score stayed win/loss, so the arms are paired by seed on identical held rows. Through the unchanged code path the binary arm reproduces the shipped fit (0.48981 at seed 0).
+
+```
+                         calibrated held-row loss        rank-map held-out NLL on the arm's parameters,
+seed   binary   credits  difference                      credits − binary, sum over 821 anchors [95%]
+0      0.48981  0.49320  +3.4 mnat                       +44.7 [ +8.3, +89.3]
+1      0.48924  0.49239  +3.2 mnat                       +31.5 [ +0.8, +63.8]
+```
+
+The rank-map column is `map_rating_to_rank`'s own fit cross-validated on each arm's problem parameters (5 folds by user, 4 repetitions, paired by anchor, user bootstrap), the anchors rated under the time credit at 0.075 in both arms; under the median-time model it reads +56.0 and +33.8. **Two seeds of the binary arm differ by +50.9 on that column**, about the size of the whole time credit, and the seed-0 pair leans on a declaration screen taken against the shipped fit, which is that seed — so the rank-map column carries the sign and the held-row loss carries the size.
+
+**A per-attempt time term on ability, learned by the outcome loss.** With the shipped problem parameters frozen and each of 892 users' abilities free (466,905 timed first-time attempts, a third held aside), the attempt's problem rating was read as rating + α · z, z the log10 ratio of time taken to the clock.
+
+```
+α                                 held loss, attempt's own time   held loss, the user's usual pace
++0.67  (what the loss learns)     −7.1 mnat                       +0.2 mnat
++0.30                             −5.1                            +0.0
+−0.18                             +4.6                            +0.0
+−0.36  (what the rank map fits)   +10.1                           +0.2
+```
+
+The loss takes the sign the declared ranks reject: within a player a slow attempt is a hard one (attempts slower than the clock succeed 75.6% of the time, faster ones 81.9%), so it rates a player one standard deviation slower 0.18 rating HIGHER (ability sd 0.78). Its gain exists only given the scored attempt's own time. Rated with α = +0.67 the anchors cost the rank map +401.6 nats against the median-time model, against +45.7 with no adjustment and −24.2 [−42.4, −5.9] at the rank map's own −0.36.
+
+**A strength learned on the target side.** Fitting the credit's strength by the cross-entropy against credited targets drives it to zero from any start, because that loss includes the targets' own entropy, which only plain outcomes minimize. Removing the entropy (the divergence alone) gives an interior value, 0.61, at which held win/loss prediction is worst of all (+34 mnat after recalibration).
+
+**What the credit is worth where it ships** is `ablations/time_credit_figures.py` (the `timecredit.*` figures `methodology.md` §1.12 quotes): the same rank-map cross-validation on the shipped parameters, every arm on the same foldings, negative = better. The time credit against no time adjustment is −85.9 [−137.6, −35.6], and against a per-player slope on the median solve time −43.2 [−68.7, −16.8]. Against the shipped credit, crediting slow wins alone is +6.7 [+0.4, +13.1], a credit linear in the minutes beyond the clock +6.2 [−11.0, +24.1], one exponential in the time ratio +18.5 [+6.6, +31.1]; a two-minute or ten-minute cap on the recorded time is +1.3 and +0.3, and no cap +6.3 [+0.1, +12.4].
+
 ## THE SCHEDULE AND THE BUDGET — COSINE AT 7000 SHIPS — MEASURED 2026-09-01 — regime `7000cosine-k7w128` (seven axes, 128-wide activation basis), records in `ablations/dev_runs/schedule.7000cosine-k7w128/`
 
 `EPOCHS = 7000`, `LR_SCHEDULE = "cosine"` (`pipeline/train_mirt.py`), replacing a constant rate at 3000. Both rates decay to zero over the budget with their ratio held. The panel is `ablations/panels/schedule.json`, 40 arms on one RTX 3080 Ti at attempt-log frontier 457,114, every arm at ONE pinned holdout draw (`split_seed 0`) so a between-run difference is the fit moving and not the scored rows; the producer is `ablations/refit_schedule_figures.py`, and this is the one panel that is NOT re-measured under the baseline it produced.

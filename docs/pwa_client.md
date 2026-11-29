@@ -60,7 +60,7 @@ On top of that a refit **sweeps the tail** (`sweepTailEmbeddings`), which is red
 - A problem that has **left the corpus** has its rating fields **stripped rather than left stale**. The attempt stays, rating-less, and `flattenAttempts` then drops it from every estimate — front-page rank, chart, weakness and recall all already skip rating-less and embedding-less rows.
 - An **account switch** clears the tail and re-splits the full pull.
 
-**Two accepted tradeoffs, both kept synchronous on purpose:** a re-draw of a problem last seen beyond the working set is treated as new, since repeat detection scans the working set only; and `timeAdjustDeltaRating` uses the working-set median solve time.
+**Two accepted tradeoffs, both kept synchronous on purpose:** a re-draw of a problem last seen beyond the working set is treated as new, since repeat detection scans the working set only; and `timeAdjustDeltaRating` reads the solve times of the rank window's own attempts out of the working set.
 
 ## Derived per-attempt fields and their generations
 

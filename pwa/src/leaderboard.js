@@ -14,7 +14,7 @@
 import { interpExtrap } from '../shared/rank-math.js';
 import { rankLabelToRank } from '../shared/rank-math.js';
 import {
-    estimateWindowRankFromFlat, weightedMedianOverWindow, flattenAttempt, WIN_CAP,
+    estimateWindowRankFromFlat, creditAttempts, windowTimeDeltaRating, flattenAttempt, WIN_CAP,
     windowRankWalk, applyM, slopeInRankSpace, seFloorForMeanInfo, RANK_START_MIN,
 } from '../shared/rank-window.js';
 import { anchorInfo } from '../js/irt.js';
@@ -23,7 +23,6 @@ import { isAnonymizedEgdName } from '../shared/egd-anonymized.js';
 // Inlined at build time (wrangler bundles JSON imports, like src/server-stats.js).
 import RATING_RANK_MAP from '../tsumegos/rating_to_rank.json';
 import RANK_MAP from '../tsumegos/rank_map.json';
-import POPULATION_CONSTANTS from '../tsumegos/population_constants.json';
 
 // Rank is emitted — and the player LISTED — only once the buffer holds RANK_START_MIN
 // VALID (still-in-corpus) novel attempts, the exact set computeRank fits. This is the
@@ -35,12 +34,10 @@ import POPULATION_CONSTANTS from '../tsumegos/population_constants.json';
 // shared/rank-window.js because the client applies the same gate to its Community
 // "you" marker; re-exported here, where every Worker-side consumer already reads it.
 export { RANK_START_MIN };
-const TIME_MIN_TIMED = 20;              // >= this many valid solve times for a time dock
 export const BUFFER_CAP = WIN_CAP;      // the buffer + the rank window share it
 
 // One shared cross-board curve (map_rating_to_rank writes both size keys identical).
 const CURVE = RATING_RANK_MAP['9'] || Object.values(RATING_RANK_MAP)[0] || null;
-const TIME_ADJUST = POPULATION_CONSTANTS.time_adjust || null;
 
 // --- in-memory problem_params map: the WHOLE asset, loaded once per isolate -------
 // Immutable for a deploy's lifetime (every deploy resets isolates -> auto-fresh);
@@ -126,33 +123,44 @@ export function addTimeDockToInternalRank(internalRank, deltaRating) {
     return Number.isFinite(adj) ? adj : internalRank;
 }
 
-// The personal time dock in RATING units from a set of valid solve times (ms,
-// NaN where untimed): alpha·(log10(weighted-median minutes) − center). 0 when
-// there's no time signal or no TIME_ADJUST constants. This is the SAME dock
-// computeRank applies to move the untimed onlymove rank into the server frame,
-// factored out so readLeaderboardRows can recover and subtract it back off.
-function timeDockFromTimes(times) {
-    if (!TIME_ADJUST || !Number.isFinite(TIME_ADJUST.alpha_per_log10_min)
-        || !Number.isFinite(TIME_ADJUST.center_log10_min)) return 0;
-    const medMs = weightedMedianOverWindow(times, TIME_MIN_TIMED);
-    if (medMs === null) return 0;
-    return TIME_ADJUST.alpha_per_log10_min * (Math.log10(medMs / 60000) - TIME_ADJUST.center_log10_min);
+// The personal time dock in RATING units over one window of flattened attempts
+// (oldest -> newest) and their solve times (ms, NaN where untimed): the window
+// posterior over TIME-CREDITED outcomes less the one over plain outcomes, read back
+// through the curve with the credit's centre taken back out (rank-window.js
+// creditAttempts + windowTimeDeltaRating — the client's own computation). 0 when
+// nothing in the window was timed, or when no
+// usable time_adjust constants shipped. This is the SAME dock computeRank stores
+// beside the untimed onlymove rank, for the readers that build a server-frame number.
+function timeDockFromWindow(flat, times) {
+    const credit = CURVE ? creditAttempts(flat, times) : null;
+    return credit ? windowTimeDeltaRating(credit, CURVE) : 0;
 }
 
-// The personal dock straight from a buffer of { p, s, t } (newest first): the same
-// valid-in-corpus solve times computeRank's median uses. The Worker's read paths get
-// the dock from the stored time_delta_rating column instead; this stays exported for
-// auxiliary/leaderboard_player_stats.mjs, which recomputes every row from raw reports
-// and so has no stored value to read.
-export function timeDeltaRatingFromBuffer(buffer, params) {
+// A buffer of { p, s, t } (newest first) as the window the rank is fitted on: the
+// attempts still in the corpus, flattened oldest -> newest, and their solve times.
+function flattenBuffer(buffer, params) {
+    const flat = [];
     const times = [];
-    for (let i = buffer.length - 1; i >= 0; i--) {
+    for (let i = buffer.length - 1; i >= 0; i--) {   // oldest -> newest
         const e = buffer[i];
         const pp = e && typeof e.p === 'string' ? params.get(e.p) : null;
         if (!pp) continue;                            // left the corpus / malformed
+        const f = flattenAttempt(pp.rating, pp.slope, pp.floor, e.s, CURVE);
+        if (!f) continue;
+        flat.push(f);
         times.push(Number.isFinite(e.t) ? e.t : NaN);
     }
-    return timeDockFromTimes(times);
+    return { flat, times };
+}
+
+// The personal dock straight from a buffer of { p, s, t } (newest first), over the
+// same window computeRank fits. The Worker's read paths get the dock from the stored
+// time_delta_rating column instead; this stays exported for
+// auxiliary/leaderboard_rank_lib.mjs, which recomputes every row from raw reports
+// and so has no stored value to read.
+export function timeDeltaRatingFromBuffer(buffer, params) {
+    const { flat, times } = flattenBuffer(buffer, params);
+    return timeDockFromWindow(flat, times);
 }
 
 // A Cloudflare edge geo-IP country (request.cf.country) is an ISO 3166-1 alpha-2
@@ -261,23 +269,13 @@ export function isVerifiedActive(tierRank, lastGameAt, nowMs = Date.now()) {
 // stored as-is: `rank` is the UNTIMED internal rank and `se` its
 // standard error in the same units (stones), both straight from the window MLE with no
 // coupling applied. `deltaRating` is the personal time dock in RATING units, computed
-// here (the weighted-median solve time over the same window) and stored alongside, so a
+// here (the same window's estimate on time-credited outcomes) and stored alongside, so a
 // reader building a server-frame number applies it forward via addTimeDockToInternalRank
 // instead of re-deriving it from the buffer on every read. `usable` is the count of
 // buffered attempts still in the corpus (what the fit uses AND what the progress readout
 // shows); rank is NULL when usable < RANK_START_MIN.
 export function computeRank(buffer, params) {
-    const flat = [];
-    const times = [];
-    for (let i = buffer.length - 1; i >= 0; i--) {   // oldest -> newest
-        const e = buffer[i];
-        const pp = e && typeof e.p === 'string' ? params.get(e.p) : null;
-        if (!pp) continue;                            // left the corpus / malformed
-        const f = flattenAttempt(pp.rating, pp.slope, pp.floor, e.s, CURVE);
-        if (!f) continue;
-        flat.push(f);
-        times.push(Number.isFinite(e.t) ? e.t : NaN);
-    }
+    const { flat, times } = flattenBuffer(buffer, params);
     if (flat.length < RANK_START_MIN) return { rank: null, se: null, usable: flat.length, deltaRating: 0 };
 
     // No seed of any kind: the estimator is a posterior over the population rank
@@ -304,7 +302,7 @@ export function computeRank(buffer, params) {
         rank: est.displayRank,
         se: est.se,
         usable: flat.length,
-        deltaRating: timeDockFromTimes(times),
+        deltaRating: timeDockFromWindow(flat, times),
     };
 }
 
@@ -1143,11 +1141,13 @@ export function monthlyPeaksFromAttempts(attempts, params) {
         const month = monthKeyAt(at);
         const cur = peaks.get(month);
         if (cur && !(r > cur.rank)) continue;
-        // The dock over the same valid window computeRank's weighted median uses.
+        // The dock over the same valid window computeRank fits.
         const start = Math.max(0, i - BUFFER_CAP + 1);
-        const times = [];
-        for (let j = start; j <= i; j++) if (validTime[j] !== null) times.push(validTime[j]);
-        peaks.set(month, { rank: r, timed: addTimeDockToInternalRank(r, timeDockFromTimes(times)) });
+        const win = [], times = [];
+        for (let j = start; j <= i; j++) {
+            if (flat[j]) { win.push(flat[j]); times.push(validTime[j]); }
+        }
+        peaks.set(month, { rank: r, timed: addTimeDockToInternalRank(r, timeDockFromWindow(win, times)) });
     }
     return peaks;
 }

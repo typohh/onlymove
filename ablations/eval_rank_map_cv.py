@@ -47,9 +47,10 @@ scored on the SAME foldings (paired). Held-out declarations (latest per user-ser
 same as production) are scored point-wise — the client maps a point rating through M —
 under two covariate lenses: the career rating and the win120 rating. Metrics: mean
 ordinal NLL (via the fitted server coupling's thresholds) and MAE/RMSE of the
-continuous predicted server rank vs declared. The time feature T and its center are
-computed once from the full data (production behavior; identical across variants, so
-the small leak cancels in paired diffs).
+continuous predicted server rank vs declared. Every rating, in every variant and
+both lenses, is fitted on TIME-CREDITED outcomes under the shipped time credit
+(utils.rating.time_credit), as production's anchors are; its strength was fitted on
+the full data (identical across variants, so the small leak cancels in paired diffs).
 
 Errors-in-variables (averaging each declaration's likelihood over the rating's Fisher
 CI) was measured and rejected on this harness's earlier private copy of the fit, and
@@ -60,7 +61,6 @@ Usage: ./.venv/bin/python3 -m ablations.eval_rank_map_cv [--reps 6] [--folds 5]
 
 import argparse
 import os
-import sqlite3
 import sys
 from collections import defaultdict
 
@@ -75,15 +75,16 @@ if PROJECT_ROOT not in sys.path:
 import pipeline.map_rating_to_rank as mapping  # noqa: E402
 from pipeline.map_rating_to_rank import (  # noqa: E402
     EPS_CONTAMINATION, MIN_ATTEMPTS, SIZES, fit_consensus,
-    load_floors, load_ratings, load_slopes, load_user_median_solve_minutes,
+    load_floors, load_ratings, load_slopes, load_timed_attempts,
 )
 from utils.paths import DB_SQLITE  # noqa: E402
 from utils.rating.fit_rank_curves import (  # noqa: E402
-    CALIBRATION_P, FLOOR_MAX, fit_user_rating,
+    CALIBRATION_P, FLOOR_MAX,
     interp_extrap_vec, _unpack_thresholds,
 )
 from utils.rating.rank_surveys import SQL_PATH_DEFAULT, load_rank_surveys, rank_band  # noqa: E402
-from utils.rating.ratings_io import load_lapse  # noqa: E402
+from utils.rating.ratings_io import load_lapse, load_time_adjust  # noqa: E402
+from utils.rating.time_credit import credit_attempts, rate_credited  # noqa: E402
 
 BLOCK_DAYS = 60
 BLOCK_STEP = 30
@@ -91,44 +92,26 @@ WIN_DAYS = 120
 
 
 # ---------------------------------------------------------------------------
-# Data loading
-# ---------------------------------------------------------------------------
-def load_attempts_sqlite(sqlite_path, user_ids):
-    """{user_id: (times_days ascending np.array, [(tid, success), ...] aligned)} —
-    first-time attempts only, mirroring load_attempts_for_users(first_time_only=True)."""
-    ids = sorted(user_ids)
-    con = sqlite3.connect(sqlite_path)
-    try:
-        q = ("SELECT user_id, problem, success, created_at FROM tsumego_reports "
-             "WHERE (is_repeat IS NULL OR is_repeat != 1) AND user_id IN ({})"
-             .format(",".join("?" * len(ids))))
-        df = pd.read_sql_query(q, con, params=ids)
-    finally:
-        con.close()
-    df["t"] = pd.to_datetime(df["created_at"], utc=True, format="mixed").astype("int64") / 86400e9
-    df = df.sort_values("t")
-    out = {}
-    for uid, grp in df.groupby("user_id"):
-        out[uid] = (grp["t"].to_numpy(),
-                    list(zip(grp["problem"].tolist(), grp["success"].astype(int).tolist())))
-    return out
-
-
-# ---------------------------------------------------------------------------
 # Rating + Fisher SE (mirrors fit_user_rating's internal 4PL exactly)
 # ---------------------------------------------------------------------------
 class RatingFitter:
-    def __init__(self, ratings, slopes, floors, lapse):
+    def __init__(self, ratings, slopes, floors, lapse, time_adjust):
         self.ratings, self.slopes, self.floors, self.lapse = ratings, slopes, floors, lapse
+        self.time_adjust = time_adjust
 
     def fit(self, rows):
-        """(R, se, n_joined) or None. se = 1/sqrt(Fisher info) at the MLE."""
-        R, n = fit_user_rating(rows, self.ratings, min_n=MIN_ATTEMPTS,
-                               slopes=self.slopes, floors=self.floors, lapse=self.lapse)
+        """(R, se, n_joined) or None over time-credited rows [(problem, credit,
+        timed)]: R the time-adjusted rating (time_credit.rate_credited), se =
+        1/sqrt(Fisher info) at the credits' MLE."""
+        R, n = rate_credited(rows, self.ratings, self.time_adjust, min_n=MIN_ATTEMPTS,
+                             slopes=self.slopes, floors=self.floors, lapse=self.lapse)
         if R is None or n < MIN_ATTEMPTS:
             return None
-        joined = [(self.ratings[t], self.slopes[t], self.floors[t]) for t, _ in rows
+        joined = [(self.ratings[t], self.slopes[t], self.floors[t]) for t, _, tm in rows
                   if t in self.ratings]
+        # the information is evaluated at the credits' own MLE, before the centre
+        timed = [tm for t, _, tm in rows if t in self.ratings]
+        R_mle = R + self.time_adjust["center"] * (sum(timed) / len(timed))
         rr = np.array([r for r, _, _ in joined], float)
         sl = np.array([a for _, a, _ in joined], float)
         c = np.clip(np.array([f for _, _, f in joined], float), 0.0, FLOOR_MAX)
@@ -136,7 +119,7 @@ class RatingFitter:
         span = np.clip(1.0 - c - lam, 1e-6, 1.0)
         q = np.clip((CALIBRATION_P - c) / span, 1e-6, 1.0 - 1e-6)
         kappa = np.log(q / (1.0 - q))
-        praw = expit(np.clip(sl * (R - rr) + kappa, -40.0, 40.0))
+        praw = expit(np.clip(sl * (R_mle - rr) + kappa, -40.0, 40.0))
         p = np.clip(c + span * praw, 1e-9, 1.0 - 1e-9)
         g = span * sl * praw * (1.0 - praw)
         info = float(np.sum(g * g / (p * (1.0 - p))))
@@ -189,33 +172,33 @@ def block_masses(blks, n_attempts):
 # Consensus fit: production's own, at a variant's contamination eps
 # ---------------------------------------------------------------------------
 def fit_consensus_cv(decls, eps=EPS_CONTAMINATION, priors=None):
-    """decls: [(server, R, declared scalar, T, se, w)] (se unused). Returns
-    (a, alpha, ys, server_fits) from production fit_consensus, fitted with the
+    """decls: [(server, R, declared scalar, se, w)] (se unused). Returns
+    (a, ys, server_fits) from production fit_consensus, fitted with the
     contamination eps the variant names and, when given, its curve priors
     (LAMBDA_SHAPE, LAMBDA_SMOOTH) — production reads all three as module globals."""
-    rows = [(server, R, rank_band(g), T, w) for server, R, g, T, _, w in decls]
+    rows = [(server, R, rank_band(g), w) for server, R, g, _, w in decls]
     names = ["EPS_CONTAMINATION"] + (["LAMBDA_SHAPE", "LAMBDA_SMOOTH"] if priors else [])
     keep = {n: getattr(mapping, n) for n in names}
     mapping.EPS_CONTAMINATION = eps
     if priors:
         mapping.LAMBDA_SHAPE, mapping.LAMBDA_SMOOTH = priors
     try:
-        a, alpha, ys, _, server_fits = fit_consensus(rows)
+        a, ys, _, server_fits = fit_consensus(rows)
     finally:
         for n, v in keep.items():
             setattr(mapping, n, v)
-    return a, alpha, ys, server_fits
+    return a, ys, server_fits
 
 
 # ---------------------------------------------------------------------------
 # Held-out scoring
 # ---------------------------------------------------------------------------
 def evaluate(fitres, eval_rows):
-    """eval_rows: [(server, R, g, T)] point covariates. Returns (nll[], err[], g[])
+    """eval_rows: [(server, R, g)] point covariates. Returns (nll[], err[], g[])
     over the rows whose server has a fitted coupling (>= 2 thresholds)."""
-    a, alpha, ys, server_fits = fitres
+    a, ys, server_fits = fitres
     nlls, errs, gdecl = [], [], []
-    for server, R, g, T in eval_rows:
+    for server, R, g in eval_rows:
         thr = server_fits.get(server)
         if not thr or len(thr) < 2:
             continue
@@ -224,7 +207,7 @@ def evaluate(fitres, eval_rows):
         g_min = gs[0] - 1
         N = len(gs) + 1
         k = max(0, min(N - 1, rank_band(g) - g_min))
-        x = float(interp_extrap_vec(np.array([R + alpha * T]), a, ys)[0])
+        x = float(interp_extrap_vec(np.array([R]), a, ys)[0])
         K = tau.shape[0]
         upper = expit(tau[min(k, K - 1)] - x) if k < K else 1.0
         lower = expit(tau[max(k - 1, 0)] - x) if k > 0 else 0.0
@@ -282,11 +265,17 @@ def main():
         merged_slopes.update(load_slopes(args.dir, s))
         merged_floors.update(load_floors(args.dir, s))
     lapse = load_lapse(args.dir)
-    fitter = RatingFitter(merged_ratings, merged_slopes, merged_floors, lapse)
 
     users_all = sorted(surveys["user_id"].unique())
-    att = load_attempts_sqlite(args.sqlite, users_all)
-    med_min = load_user_median_solve_minutes(args.sqlite)
+    time_adjust = load_time_adjust(args.dir)
+    if time_adjust is None:
+        sys.exit(f"No time_adjust in {args.dir}/population_constants.json — run "
+                 f"pipeline.fit_population_constants.")
+    # {user: (times, [(problem, credit, timed)])} — every rating below is fitted on
+    # these, so each variant anchors on time-adjusted ratings.
+    att = credit_attempts(load_timed_attempts(args.sqlite, users_all), merged_ratings,
+                          time_adjust)
+    fitter = RatingFitter(merged_ratings, merged_slopes, merged_floors, lapse, time_adjust)
 
     # --- per-user covariates ---------------------------------------------------
     career, win, blocks_by_user = {}, {}, {}
@@ -306,11 +295,6 @@ def main():
             wfit = fit
             win_fallbacks += 1
         win[uid] = wfit
-
-    timed = {u: np.log10(med_min[u[:8]]) for u in career
-             if u[:8] in med_min and med_min[u[:8]] > 0}
-    center = float(np.mean(list(timed.values()))) if timed else 0.0
-    T_of = {u: (timed[u] - center if u in timed else 0.0) for u in career}
 
     users = sorted(career)
     ses = np.array([career[u][1] for u in users])
@@ -332,7 +316,7 @@ def main():
         for _, row in latest[latest["user_id"].isin(uids)].iterrows():
             uid = row["user_id"]
             R, se, _ = cov[uid]
-            out.append((row["server"], R, float(row["rank_value"]), T_of[uid],
+            out.append((row["server"], R, float(row["rank_value"]),
                         se if eiv else 0.0, 1.0))
         return out
 
@@ -360,7 +344,7 @@ def main():
                         w = (1.0 if mode == "raw" else
                              1.0 / len(brs) if mode == "equal" else
                              (m / mass_tot if mass_tot > 0 else 1.0 / len(brs)))
-                        out.append((server, R, float(dg[j]), T_of[uid],
+                        out.append((server, R, float(dg[j]),
                                     se if eiv else 0.0, w))
         return out
 
@@ -389,7 +373,7 @@ def main():
             if uid not in uids:
                 continue
             w = {"decl": 1.0, "pair": 1.0 / len(spans), "user": 1.0 / n_user[uid]}[weighting]
-            out += [(server, R, g + 0.5, T_of[uid], 0.0, w) for g, R, _ in spans]
+            out += [(server, R, g + 0.5, 0.0, w) for g, R, _ in spans]
         return out
 
     # +rob = fit with the production contamination mixture (EPS_CONTAMINATION);
@@ -442,8 +426,7 @@ def main():
             eval_rows = {}
             for lens_name, cov in LENSES:
                 eval_rows[lens_name] = [
-                    (row["server"], cov[row["user_id"]][0], float(row["rank_value"]),
-                     T_of[row["user_id"]])
+                    (row["server"], cov[row["user_id"]][0], float(row["rank_value"]))
                     for _, row in latest[latest["user_id"].isin(test_set)].iterrows()
                     if (row["user_id"][:8], row["server"]) not in drop_eval]
             for vname, builder, veps in VARIANTS:

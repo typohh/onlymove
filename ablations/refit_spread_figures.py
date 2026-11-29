@@ -289,29 +289,34 @@ def shipped_rank_scale():
     difficulty by 1/(as-trained slope). Dividing an as-trained departure by the
     calibrated slope would understate every rank distance by the multiplier."""
     from utils.rating.features import RATINGS_DIR
-    from utils.rating.ratings_io import (load_M, load_size_value_maps,
+    from utils.rating.ratings_io import (load_M, load_lapse, load_size_value_maps,
                                          load_time_adjust, load_value_map,
                                          interp_extrap_vec)
-    from pipeline.map_rating_to_rank import load_user_median_solve_minutes
+    from utils.rating.time_credit import user_time_deltas
+    from pipeline.map_rating_to_rank import MIN_ATTEMPTS, load_timed_attempts
     mr, mi = load_M(RATINGS_DIR)
     ta = load_time_adjust(RATINGS_DIR)
     require(ta is not None, f"no time_adjust in {RATINGS_DIR}/population_constants.json")
-    alpha, center = ta
     theta = load_value_map(os.path.join(RATINGS_DIR, "user_theta.csv"), "theta")
     require(theta, f"no fitted abilities in {RATINGS_DIR}/user_theta.csv")
-    med = load_user_median_solve_minutes(DB_SQLITE)
     users = sorted(theta)
-    t = np.array([theta[u] + (alpha * (np.log10(med[u[:8]]) - center)
-                              if u[:8] in med else 0.0) for u in users])
+    rating, slope, floor = {}, {}, {}
+    for size in ("9", "13"):
+        r, a, c = load_size_value_maps(RATINGS_DIR, size)
+        rating.update(r); slope.update(a); floor.update(c)
+    # The time adjustment in rating units: what scoring a user's attempts against
+    # the clock moves their 80%-clear rating by. Added to the fitted ability, it
+    # reads that ability where the rank mapping reads ratings. A user too thin to
+    # rate, or with no recorded times, is read unadjusted.
+    delta = user_time_deltas(load_timed_attempts(DB_SQLITE, set(users)), rating, slope,
+                             floor, load_lapse(RATINGS_DIR), ta, min_n=MIN_ATTEMPTS)
+    t = np.array([theta[u] + delta.get(u, 0.0) for u in users])
     # Central difference through the shipped interpolator itself, so the slope is
     # the curve's own segment slope, extrapolated past the end knots as it is.
     h = 1e-6
     per_rating = (interp_extrap_vec(t + h, mr, mi)
                   - interp_extrap_vec(t - h, mr, mi)) / (2 * h)
     rank = interp_extrap_vec(t, mr, mi)
-    slope = {}
-    for size in ("9", "13"):
-        slope.update(load_size_value_maps(RATINGS_DIR, size)[1])
     cal = json.load(open(os.path.join(RATINGS_DIR, "rating_constants.json")))
     require(cal.get("scale_fit") == "held_row_calibration_folded_in"
             and cal.get("slope_scale") == 1.0,

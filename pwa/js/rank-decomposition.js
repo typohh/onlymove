@@ -55,7 +55,7 @@
 
 import { state, updateUserRank, updateServeRank, updateDisplayRank, updateRankSe } from './state.js';
 import { interpExtrap } from '../shared/rank-math.js';
-import { estimateWindowRankFromFlat, windowMLE, displayRankFor, WIN_CAP, applyM, flattenAttempt, seFloorAt, weightedMedianOverWindow } from '../shared/rank-window.js';
+import { estimateWindowRankFromFlat, windowMLE, displayRankFor, WIN_CAP, applyM, flattenAttempt, seFloorAt, creditAttempts, windowTimeDeltaRating } from '../shared/rank-window.js';
 import { sigmoid, gaussianWeight as gaussianWeightUntruncated, lowerBound } from './math-utils.js';
 import { clearSpan, anchorInfo } from './irt.js';
 import { smoothSkill, SESSION_GAP_MS } from './skill-smoother.js';
@@ -168,9 +168,8 @@ export function rankForSize(rawRating, size) {
 // (raw rating units), re-apply M. Exact rather than linearized via M', so it stays
 // correct across knot boundaries. The curve is shared across both board sizes
 // (map_rating_to_rank writes one curve to both keys), so size 9's key stands in for
-// either. Used by the stats Rank tab to turn the population time-adjustment
-// (alpha · Δlog10-minutes, fit in rating units by pipeline.fit_population_constants)
-// into a rank-space shift.
+// either. Used to carry the time adjustment (a rating-units difference between the
+// time-credited and the plain window estimate) onto whichever rank is being shown.
 export function rankAfterRatingDelta(rank, deltaRating) {
     const c = curveForSize(9);
     if (!c || !Number.isFinite(rank) || !Number.isFinite(deltaRating)) return null;
@@ -403,26 +402,29 @@ export function windowRankSeries(decomp, times) {
     return out;
 }
 
-// The median solve time (MINUTES) as it evolved across history — the exact time
+// The time adjustment (RATING units) as it evolved across history — the exact time
 // counterpart of windowRankSeries. At each of `times` it takes the SAME trailing
-// WIN_CAP window of decomp.attempts and runs weightedMedianOverWindow with the SAME
-// (M − age)/M positional weights the rank fit uses, so the Rank-tab time-dock is over
-// the identical weighted sample as the rank line it docks — never a mismatch. Solve
-// times come from each flattened attempt's `.src` (the original answer). `times` MUST
-// be ascending; the return aligns 1:1 with `times` (null where < minTimed valid times
-// in the window). `minTimed` is passed in (population-constants' TIME_ADJUST_MIN_TIMED)
-// to keep this module free of a population-constants import.
-export function windowMedianSolveMinutesSeries(decomp, times, minTimed) {
+// WIN_CAP window of decomp.attempts and reads the window posterior twice, over
+// time-credited and over plain outcomes (windowTimeDeltaRating), so the Rank tab's
+// timed views are corrected over the identical weighted sample as the rank line they
+// correct — never a mismatch. Solve times come from each flattened attempt's `.src`
+// (the original answer), and the credited copies are built ONCE for the whole
+// history, which is what lets their likelihoods be cached across the overlapping
+// windows. `times` MUST be ascending; the return aligns 1:1 with `times`: the delta,
+// 0 where the window holds no recorded times, null before the first attempt or when
+// no usable time_adjust constants shipped.
+export function windowTimeDeltaRatingSeries(decomp, times) {
     const out = new Array(times.length).fill(null);
     const attempts = decomp && decomp.attempts;
-    if (!attempts || !attempts.length) return out;
+    const curve = curveForSize(9);   // one shared curve, written to both size keys
+    if (!attempts || !attempts.length || !curve) return out;
+    const credit = creditAttempts(attempts, attempts.map(a => a.src?.timeTaken));
+    if (!credit) return out;
     let idx = 0;
     for (let i = 0; i < times.length; i++) {
         while (idx < attempts.length && attempts[idx].t <= times[i]) idx++;
         if (idx === 0) continue;
-        const prefix = attempts.slice(Math.max(0, idx - WIN_CAP), idx);
-        const medMs = weightedMedianOverWindow(prefix.map(a => a.src?.timeTaken), minTimed);
-        if (medMs !== null) out[i] = medMs / 60000;
+        out[i] = windowTimeDeltaRating(credit, curve, idx);
     }
     return out;
 }

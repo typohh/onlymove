@@ -75,7 +75,7 @@ from utils.rating.fit_rank_curves import (  # noqa: E402
     CALIBRATION_P, fit_user_rating, interp_extrap_vec, ordinal_nll_vec,
     _unpack_thresholds,
 )
-from utils.rating.ratings_io import load_lapse, load_rating_rank_curve  # noqa: E402
+from utils.rating.ratings_io import load_lapse  # noqa: E402
 from utils.rating.rank_curve_shape import fit_shape, rank_to_axis  # noqa: E402
 from pipeline.map_rating_to_rank import (  # noqa: E402
     RATING_SHAPE, SIZES, load_floors, load_ratings, load_slopes,
@@ -92,6 +92,8 @@ from utils.rating.ratings_io import (  # noqa: E402
     apply_M, declared_to_internal, load_M, load_rank_map, load_time_adjust,
 )
 from utils.rating.rank_surveys import load_user_median_solve_minutes  # noqa: E402
+from utils.rating.time_credit import user_time_deltas  # noqa: E402
+from pipeline.map_rating_to_rank import load_timed_attempts  # noqa: E402
 
 # EGF declared-scalar bands for the per-band bias report (1k=0, 1d=1; no zero gap).
 EGF_BANDS = [
@@ -125,14 +127,13 @@ def build_decls(args):
 
       R_raw  : the user's 80%-clear pooled v2-rating (same estimator the client +
                production mapper use).
-      R_prod : R_raw + the SHIPPED production time dock — alpha·(log10 median-min −
-               (g0 + g1·rank_index)), the rank-residualized adjustment
-               population_constants.json already ships, with the user's native
-               rank_index taken through the SHIPPED M.  This is the "time-adjusted
-               rating" the assigned-vs-declared comparison should use: practice here
-               is untimed but every declared server/EGF rank reflects timed play, so a
-               solver slower than typical for their rank reads weaker on a timed ladder.
-               R_prod == R_raw for a user without a usable median-time feature.
+      R_prod : R_raw + the SHIPPED production time adjustment — the rating fitted
+               on time-credited outcomes (utils.rating.time_credit, under the block
+               population_constants.json ships) less the plain one.  This is the
+               "time-adjusted rating" the assigned-vs-declared comparison should use:
+               practice here is untimed but every declared server/EGF rank reflects
+               timed play, so a solver slower than the clock reads weaker on a timed
+               ladder.  R_prod == R_raw for a user with no recorded solve times.
       T      : (log10 median solve minutes − population mean), or 0.0 — the de-meaned
                feature the LEARNED gamma uses (an alternative to the fixed prod dock).
 
@@ -151,18 +152,16 @@ def build_decls(args):
         sys.exit("No v2 per-problem ratings — run train_mirt first.")
     lapse = load_lapse(args.dir)
 
-    # Shipped M (rating → rank_index, 20k=0 axis) + production time dock constants,
-    # used ONLY to compute each user's fixed R_prod (NOT the curve being fit).
-    m_xs, m_idx = load_rating_rank_curve(args.dir, size=str(SIZES[0]), offset=0.0)
-    order = np.argsort(m_xs)
-    m_xs, m_idx = m_xs[order], m_idx[order]
-    # load_time_adjust returns the CONSENSUS dock (alpha, center) — the old
-    # rank-residualized (alpha, g0, g1) form is retired, so express the shipped
-    # dock in the old machinery as g0=center, g1=0 (no rank line).
-    ta = load_time_adjust(args.dir)               # (alpha, center) or None
+    # The shipped time credit; each surveyed user's production adjustment is the
+    # rating it moves them by over their whole first-time history.
+    ta = load_time_adjust(args.dir)
     if ta is None:
         print("  WARNING: no time_adjust block — R_prod falls back to R_raw")
-    alpha, g0, g1 = (ta[0], ta[1], 0.0) if ta else (0.0, 0.0, 0.0)
+    prod_delta = {} if ta is None else {
+        uid[:8]: d for uid, d in user_time_deltas(
+            load_timed_attempts(args.sqlite, set(surveys["user_id"].unique())),
+            merged_ratings, merged_slopes, merged_floors, lapse, ta,
+            min_n=args.min_attempts).items()}
 
     # first_time_only: mirror the production anchor + the client's first-time-only
     # estimator; repeats would inflate the 80%-clear rating this harness fits.
@@ -170,7 +169,7 @@ def build_decls(args):
                                        first_time_only=True)
     med_min = load_user_median_solve_minutes(args.sqlite)   # {pref8: median minutes}
 
-    user_R, user_T, user_dock = {}, {}, {}
+    user_R, user_T = {}, {}
     for uid in surveys["user_id"].unique():
         pref = uid[:8]
         pooled = []
@@ -186,8 +185,6 @@ def build_decls(args):
         mm = med_min.get(pref)
         if mm is not None and mm > 0:
             user_T[pref] = float(np.log10(mm))
-            native_idx = float(interp_extrap_vec(np.array([R]), m_xs, m_idx)[0])
-            user_dock[pref] = alpha * (np.log10(mm) - (g0 + g1 * native_idx))
 
     # De-mean the time feature over the users that BOTH have a rating and a time
     # feature (so a uniform shift is absorbed by the curve's intercept, leaving
@@ -203,10 +200,9 @@ def build_decls(args):
             continue
         T = (user_T[pref] - mean_logT) if pref in user_T else 0.0
         R_raw = user_R[pref]
-        R_prod = R_raw + user_dock.get(pref, 0.0)
+        R_prod = R_raw + prod_delta.get(pref, 0.0)
         decls.append((row["server"], R_raw, R_prod, float(g), T))
-    meta = {"mean_logT": mean_logT, "n_timed": len(timed),
-            "alpha": alpha, "g0": g0, "g1": g1}
+    meta = {"mean_logT": mean_logT, "n_timed": len(timed), "time_adjust": ta}
     return decls, meta
 
 
@@ -1015,8 +1011,10 @@ def main():
     print(f"{len(decls)} declarations ({n_egf} EGF), {meta['n_timed']} users with a "
           f"time feature; mean log10(median min) = {meta['mean_logT']:+.3f} "
           f"(median {10**meta['mean_logT']*60:.0f}s)")
-    print(f"production time dock: alpha={meta['alpha']:+.3f} rating/log10-min, "
-          f"g0={meta['g0']:+.3f} g1={meta['g1']:+.5f}")
+    ta = meta["time_adjust"]
+    print("production time adjustment: " + (
+        f"credit strength {ta['beta']:.4f}, centre {ta['center']:+.4f} rating"
+        if ta else "none shipped"))
     print(f"shape='{RATING_SHAPE}' prior λ_shape={args.lam_shape}, server λ={args.lam}, "
           f"λ_time={args.lam_time} | rating = "
           f"{'PRODUCTION time-adjusted (R_prod)' if args.prod_time else 'RAW (R_raw)'}\n")

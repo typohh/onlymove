@@ -7,8 +7,7 @@
 
 import { state } from './state.js';
 import { getTerm } from './i18n.js';
-import { evaluateAt, rankAfterRatingDelta, windowRankSeries, estimateWindowRank, windowMedianSolveMinutesSeries } from './rank-decomposition.js';
-import { getPopulationConstants, TIME_ADJUST_MIN_TIMED } from './population-constants.js';
+import { evaluateAt, rankAfterRatingDelta, windowRankSeries, estimateWindowRank, windowTimeDeltaRatingSeries } from './rank-decomposition.js';
 import { RANK_TRANSLATION_SERVERS, internalRankToServerRank } from './rank-translation.js';
 import { rankToLabel, rankProgress } from '../shared/rank-math.js';
 import {
@@ -17,11 +16,10 @@ import {
     makeChartFrame, buildYAxis, buildPlotRow, chartViewBoxHeight,
 } from './chart-svg.js';
 
-// medianNovelSolveMinutes + the TIME_ADJUST_* feature constants + the scalar
-// timeAdjustDeltaRating live in population-constants.js (one definition, shared with
-// the rank-translation modal). The Rank-tab chart's per-time median uses
-// windowMedianSolveMinutesSeries (rank-decomposition.js) — the exact time counterpart
-// of windowRankSeries, over the same positional window — so the dock matches the rank.
+// The scalar timeAdjustDeltaRating lives in population-constants.js (shared with the
+// rank-translation modal). The Rank-tab chart's per-time adjustment is
+// windowTimeDeltaRatingSeries (rank-decomposition.js) — the exact time counterpart of
+// windowRankSeries, over the same positional window — so it matches the rank.
 
 // The rank decomposition text (long-term skill + drift + session swing) and
 // the relative 13x13 readout, built as part of the Rank tab pane
@@ -106,33 +104,20 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     }
 
     // Per-grid time-adjustment shift (RATING units), used only for the timed
-    // (non-onlymove) server views: the rank line is corrected for the user's typical
-    // solving time AT THAT POINT IN TIME (medMin varies over history, so the
-    // correction is temporal) — practice here is untimed while server ranks reflect
-    // timed play. The median at each grid time is windowMedianSolveMinutesSeries: the
-    // SAME trailing WIN_CAP window and (M − age)/M positional weights as
-    // windowRankSeries, over the SAME decomp.attempts — so the dock and the rank it
-    // docks share one weighted sample (no temporal-kernel-vs-count-window mismatch;
-    // this replaced the old makeMedianSolveMinutesAt Gaussian-in-time smoother). alpha
-    // + center are population constants (map_rating_to_rank via fit_population_constants).
-    // delta = 0 (constants or timed data unavailable) ⇒ the timed view is pure rank
-    // translation with no time correction.
-    const ta = getPopulationConstants()?.time_adjust;
-    const haveTimeAdjust = !!(ta && Number.isFinite(ta.alpha_per_log10_min)
-        && Number.isFinite(ta.center_log10_min));
-    const medSeries = haveTimeAdjust
-        ? windowMedianSolveMinutesSeries(decomp, gridEvals.map(e => e.t), TIME_ADJUST_MIN_TIMED)
-        : null;
+    // (non-onlymove) server views: the rank line is corrected for the user's solving
+    // times AT THAT POINT IN TIME (the correction is temporal) — practice here is
+    // untimed while server ranks reflect timed play. At each grid time it is
+    // windowTimeDeltaRatingSeries: the SAME trailing WIN_CAP window and (M − age)/M
+    // positional weights as windowRankSeries, over the SAME decomp.attempts, read
+    // once on time-credited outcomes and once on plain ones — so the adjustment and
+    // the rank it adjusts share one weighted sample. Its constants are population
+    // constants (map_rating_to_rank via fit_population_constants). delta = 0
+    // (constants or timed data unavailable) ⇒ the timed view is pure rank translation
+    // with no time correction.
+    const deltaSeries = windowTimeDeltaRatingSeries(decomp, gridEvals.map(e => e.t));
     for (let i = 0; i < gridEvals.length; i++) {
-        const e = gridEvals[i];
-        let d = 0;
-        if (medSeries) {
-            const m = medSeries[i];
-            if (Number.isFinite(m) && m > 0) {
-                d = ta.alpha_per_log10_min * (Math.log10(m) - ta.center_log10_min);
-            }
-        }
-        e.delta = d;
+        const d = deltaSeries[i];
+        gridEvals[i].delta = Number.isFinite(d) ? d : 0;
     }
 
     // Front-page rank over time: the badge's own trajectory (windowRankSeries

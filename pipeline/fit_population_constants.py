@@ -18,15 +18,12 @@ Three groups of constants:
 
 2. TIME-ADJUSTED-RANK constants (stats-ui.js / rank-translation.js). NOT fit here —
    READ THROUGH from the rating→rank mapping. pipeline.map_rating_to_rank fits the
-   solve-time slope α JOINTLY with the consensus curve + couplings (the time feature
-   is per-user, so it is identified) and writes {alpha_per_log10_min, center_log10_min}
-   into rating_to_rank.json; this step just surfaces it into population_constants.json
-   so the client contract (a `time_adjust` field) is unchanged. A SIMPLE log-time slope
-   is all the survey data supports — no rating-interaction, no power-law, and no
-   rank-residualization line (the old g0/g1 — the joint couplings absorb the
-   rank-correlated part of solve time on their own; see docs/methodology.md).
-   The client docks every SERVER translation by alpha·(log10(median_minutes) − center)
-   and leaves the onlymove headline untimed.
+   time credit's strength β by the declared ranks and writes {beta, cap_ms, center, clock}
+   into rating_to_rank.json; this step just surfaces the block into
+   population_constants.json so the client contract (a `time_adjust` field) is
+   unchanged. The client scores every attempt in its rank window under it for every
+   SERVER translation (pwa/shared/time-credit.js) and leaves the onlymove headline
+   untimed.
 
 3. RETENTION constants (model.js: KAPPA, Z0, GROWTH, LN_C_PRIOR) for the
    FSRS-style stability map  S = exp(LN_C + KAPPA·(z − Z0) + GROWTH·r),
@@ -104,10 +101,12 @@ DEFAULTS = {
     "retention": {"kappa": 4.22, "z0": float(Z0),
                   "growth": float(np.log(1.54)), "ln_c_prior": 1.55,
                   "first_success_step": 0.0},
-    # Time-adjusted rank: a single log-time slope + center. PRODUCED by the rating→rank
-    # mapping (pipeline.map_rating_to_rank fits α jointly with the curve + couplings) and
-    # READ THROUGH here into population_constants.json — not fit here. Fallback only.
-    "time_adjust": {"alpha_per_log10_min": -0.16, "center_log10_min": -0.64},
+    # Time-adjusted rank: the time credit. PRODUCED by the rating→rank mapping
+    # (pipeline.map_rating_to_rank) and READ THROUGH here into
+    # population_constants.json — not fit here. The fallback is NO credit (strength
+    # 0 scores every attempt as its plain outcome, whatever the clock says).
+    "time_adjust": {"beta": 0.0, "cap_ms": 180000, "center": 0.0,
+                    "clock": {"ratings": [0.0, 1.0], "log10_min": [0.0, 0.0]}},
 }
 MIN_RETENTION_EVENTS = 400             # below this, keep the retention defaults
 MIN_RECALL_HOURS = 6.0                 # pwa/js/model.js stability floor, in hours
@@ -478,21 +477,25 @@ def population_time_bias(by_user_rows, params, review=False, min_n=20):
 # Time-adjusted rank — READ THROUGH from the mapping (not fit here).
 # ---------------------------------------------------------------------------
 def read_time_adjust(ratings_dir):
-    """{alpha_per_log10_min, center_log10_min} from ratings/rating_to_rank.json's
-    `time_adjust` block — the solve-time dock pipeline.map_rating_to_rank fits JOINTLY
-    with the rating→rank curve. Read through into population_constants.json so the
-    client contract (a `time_adjust` field) is unchanged; the dock is just produced
-    upstream now (mirrors how the lapse λ is read through from rating_constants.json).
-    Returns the dict or None (caller keeps the default)."""
+    """{beta, cap_ms, center, clock: {ratings, log10_min}} from ratings/rating_to_rank.json's
+    `time_adjust` block — the time credit pipeline.map_rating_to_rank fits with the
+    rating→rank curve (utils.rating.time_credit). Read through into
+    population_constants.json so the client contract (a `time_adjust` field) is
+    unchanged (mirrors how the lapse λ is read through from rating_constants.json).
+    Returns the dict or None (caller keeps the default); a block in any other shape —
+    the retired slope-and-centre form included — reads as absent."""
     path = os.path.join(ratings_dir, "rating_to_rank.json")
     if not os.path.exists(path):
         return None
     try:
         ta = json.load(open(path)).get("time_adjust")
-        if ta and np.isfinite(ta.get("alpha_per_log10_min")) \
-                and np.isfinite(ta.get("center_log10_min")):
-            return {"alpha_per_log10_min": round(float(ta["alpha_per_log10_min"]), 6),
-                    "center_log10_min": round(float(ta["center_log10_min"]), 6)}
+        r = [float(v) for v in ta["clock"]["ratings"]]
+        lt = [float(v) for v in ta["clock"]["log10_min"]]
+        beta, cap, center = float(ta["beta"]), float(ta["cap_ms"]), float(ta["center"])
+        if (len(r) >= 2 and len(r) == len(lt) and np.all(np.isfinite(r + lt + [center]))
+                and np.all(np.diff(r) > 0) and np.isfinite(beta) and beta >= 0 and cap > 0):
+            return {"beta": beta, "cap_ms": cap, "center": center,
+                    "clock": {"ratings": r, "log10_min": lt}}
     except (ValueError, TypeError, KeyError, OSError):
         pass
     return None
@@ -775,20 +778,21 @@ def main():
                            args.allow_defaults)
 
     # --- Time-adjusted rank: READ THROUGH from the mapping (not fit here) ---
-    # pipeline.map_rating_to_rank fits the log-time slope α jointly with the rating→rank
-    # curve and writes {alpha_per_log10_min, center_log10_min} into rating_to_rank.json;
-    # we just surface it here so the client's population_constants.json contract is kept.
+    # pipeline.map_rating_to_rank fits the time credit and writes {beta, cap_ms, center, clock}
+    # into rating_to_rank.json; we just surface it here so the client's
+    # population_constants.json contract is kept.
     ta = read_time_adjust(args.ratings_dir)
     if ta is not None:
         out["time_adjust"] = ta
-        print(f"Time-adjust dock (read from rating_to_rank.json): "
-              f"alpha={ta['alpha_per_log10_min']:+.4f} rating/log10-min, "
-              f"center={ta['center_log10_min']:+.4f} log10-min")
+        print(f"Time credit (read from rating_to_rank.json): strength "
+              f"{ta['beta']:.4f}, centre {ta['center']:+.4f} rating, a recorded time "
+              f"counts up to {ta['cap_ms'] / 1000:.0f}s, "
+              f"clock over {len(ta['clock']['ratings'])} rating knots")
     else:
         _resort_to_default("time_adjust",
                            "no time_adjust in rating_to_rank.json (run map_rating_to_rank first)",
                            args.allow_defaults)
-        out["time_adjust"] = dict(DEFAULTS["time_adjust"])
+        out["time_adjust"] = json.loads(json.dumps(DEFAULTS["time_adjust"]))
 
     # --- Population rank prior (the window estimator's prior over user rank) ---
     # Mandatory and with no fallback: without it the client's posterior has no

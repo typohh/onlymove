@@ -44,6 +44,7 @@ PRODUCERS = (
     "serve_loop_figures",
     "rank_map_arm_figures",
     "rank_calibration_figures",
+    "time_credit_figures",
     "published_params_figures",
     "calibration_figures",
     "improvement_figures",

@@ -13,8 +13,8 @@
 // that could fail. main.js still null-guards against a malformed packaged file.
 
 import { applyRetentionConstants, setTimeBias } from './recall-model.js';
-import { weightedMedianOverWindow } from '../shared/rank-window.js';
-import { flattenAttempts } from './rank-decomposition.js';
+import { creditAttempts, windowTimeDeltaRating } from '../shared/rank-window.js';
+import { flattenAttempts, curveForSize } from './rank-decomposition.js';
 // Baked at build time from the pipeline's output (pwa/tsumegos/population_constants.json).
 import POPULATION_CONSTANTS from '../tsumegos/population_constants.json';
 
@@ -44,54 +44,34 @@ export function loadPopulationConstants() {
 
 // --- Time-adjusted rank --------------------------------------------------
 // Practice here is untimed, but server ranks reflect timed play, so a slow
-// solver's untimed rank overstates their timed strength. `time_adjust` corrects an
-// internal RATING by alpha · (log10(median solve minutes) − center), alpha ≤ 0 — a
-// single global log-time slope + center. It is PRODUCED by pipeline.map_rating_to_rank
-// (fit jointly with the rating→rank curve) and read through into the population
-// constants; the per-server couplings absorb the rank-correlated part of solve time on
-// their own, so there is no rank-residualization line. Shared
-// by the Rank-tab chart/summary (stats-rank-pane.js) and the rank-translation modal
-// (rank-translation.js) so the median feature is defined in exactly ONE place.
+// solver's untimed rank overstates their timed strength. The correction is the
+// TIME CREDIT (pwa/shared/time-credit.js): each attempt in the rank window is
+// scored against the clock — a win slower than the population's typical time on a
+// problem of that rating counts for less than a win, a loss faster than it for more
+// than a loss — and the rank is read off those credits instead of the plain
+// outcomes. Its constants (`time_adjust`: the strength, the cap on a recorded time,
+// the clock) are PRODUCED by pipeline.map_rating_to_rank, fitted against the
+// declared ranks with the rating→rank curve, and read through into the population
+// constants. Shared by the rank-translation modal (rank-translation.js) and, as a
+// series, the Rank-tab chart (windowTimeDeltaRatingSeries) so the adjustment is
+// defined in exactly ONE place: creditAttempts + windowTimeDeltaRating in
+// pwa/shared/rank-window.js, which the EGD-leaderboard Worker runs too.
 
-// The median feature is a POSITIONAL-WEIGHTED median over the last-WIN_CAP rank window
-// (no AFK cap), so the client and the EGD-leaderboard Worker compute an IDENTICAL
-// time-adjust from the same window (the Worker only holds a WIN_CAP buffer). The window
-// and weighting do NOT change what the median estimates — the user's central novel
-// solve time — only its variance (fewer effective samples) and recency, so the shipped
-// alpha/center (fit against median solve time) still apply as-is; no refit needed.
-// Dropping the upper/AFK cap likewise leaves the median value unchanged (a median is
-// robust to idle-tab outliers), so there is no AFK cap on ANY rank time-adjust
-// (front page, modal, Rank tab, leaderboard) — one weighting everywhere.
-export const TIME_ADJUST_MIN_TIMED = 20;
-
-// Median solving time in minutes: a positional-weighted median over the SAME
-// flattened sample the rank fit uses — flattenAttempts (first-time only, curve-
-// mapped, date-ascending). Extracting the solve times from flattenAttempts' OWN
-// output (not an independent novel filter) is load-bearing: flattenAttempts drops
-// novel attempts that can't be rating-mapped, so pulling times from `.src` keeps the
-// (M − age)/M positional weights aligned 1:1 with windowMLE — the time median and the
-// rank it docks are over the exact same weighted sample, never a mismatch. The shared
-// helper drops non-positive / non-finite times and returns null below MIN_TIMED valid.
-export function medianNovelSolveMinutes(history) {
-    const times = flattenAttempts(history).map(f => f.src?.timeTaken);
-    const medMs = weightedMedianOverWindow(times, TIME_ADJUST_MIN_TIMED);
-    return medMs === null ? null : medMs / 60000;
-}
-
-// The whole-history time-adjustment in RATING units:
-//   alpha · (log10(medianMin) − center).
-// A single global log-time slope around `center` (the population-typical log10 median),
-// so a typical-speed solver gets ~0 dock. Returns null when it can't be computed
-// (constants missing or too few timed attempts) — callers then show the raw,
-// unadjusted rank. Apply the returned delta to an internal rank index via
-// rankAfterRatingDelta.
+// The time adjustment in RATING units for the live rank window: the window
+// posterior over time-credited outcomes less the one over plain outcomes, read
+// back through the curve, with the credit's typical shift (its centre) taken back
+// out — so a player of typical pace is adjusted by nothing. Over the SAME flattened
+// sample the rank fit uses —
+// flattenAttempts (first-time only, curve-mapped, date-ascending), each attempt's
+// solve time taken from its own `.src` — so the adjustment and the rank it adjusts
+// are over the exact same weighted window, never a mismatch. 0 for a history with
+// no recorded times; null only when no usable constants shipped — callers then
+// show the raw, unadjusted rank. Apply the returned delta to an internal rank index
+// via rankAfterRatingDelta.
 export function timeAdjustDeltaRating(history) {
-    const ta = getPopulationConstants()?.time_adjust;
-    if (!ta || !Number.isFinite(ta.alpha_per_log10_min)
-        || !Number.isFinite(ta.center_log10_min)) {
-        return null;
-    }
-    const medMin = medianNovelSolveMinutes(history);
-    if (medMin === null) return null;
-    return ta.alpha_per_log10_min * (Math.log10(medMin) - ta.center_log10_min);
+    const flat = flattenAttempts(history);
+    const credit = creditAttempts(flat, flat.map(f => f.src?.timeTaken));
+    const curve = curveForSize(9);   // one shared curve, written to both size keys
+    if (!credit || !curve) return null;
+    return windowTimeDeltaRating(credit, curve);
 }
