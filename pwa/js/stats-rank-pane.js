@@ -312,25 +312,34 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
         // it stays on the x-axis but is left out of the y-range, or the climb
         // alone would set the scale. The cut is by attempt COUNT, applied as a
         // time threshold since the decomposition sits on a time grid.
-        const tScale = entries[Math.floor(entries.length * Y_RANGE_SKIP_FRACTION)].date;
-        // When zoomed, the cut applies only where the view reaches past it; a view
-        // lying wholly inside the climb is scaled on its own contents.
-        const tCut = viewT1 > tScale ? Math.max(viewT0, tScale) : viewT0;
+        // ZOOMED, the y-range instead fits exactly what the view holds: the stable
+        // rank's 95% CI (inner band) and the front-page line, with no climb cut
+        // and a small margin — the zoom is for reading detail, so the outer band
+        // and the dots clip at the edges.
+        const zoomed = isZoomed();
+        const tCut = zoomed ? viewT0
+            : entries[Math.floor(entries.length * Y_RANGE_SKIP_FRACTION)].date;
         let bandMin = Infinity, bandMax = -Infinity;
         for (const g of gd) {
             if (g.t < tCut) continue;
-            bandMin = Math.min(bandMin, g.dn); bandMax = Math.max(bandMax, g.up);
+            if (zoomed) { bandMin = Math.min(bandMin, g.id); bandMax = Math.max(bandMax, g.iu); }
+            else { bandMin = Math.min(bandMin, g.dn); bandMax = Math.max(bandMax, g.up); }
         }
-        // The front-page line deliberately does NOT widen the y-range — the window
-        // focuses on the skill band, and the front-page line clips at the chart
-        // edge where it wanders outside it.
+        // Unzoomed, the front-page line deliberately does NOT widen the y-range —
+        // the window focuses on the skill band, and the front-page line clips at
+        // the chart edge where it wanders outside it.
+        if (zoomed) {
+            for (const w of winPts) { bandMin = Math.min(bandMin, w.y); bandMax = Math.max(bandMax, w.y); }
+        }
         if (!Number.isFinite(bandMin)) {
             // No decomposition — fall back to the scatter range.
             const ys = dots.filter(d => d.t >= tCut).map(d => d.y).sort((a, b) => a - b);
             bandMin = ys.length ? ys[0] : 0;
             bandMax = ys.length ? ys[ys.length - 1] : 1;
         }
-        const Y_PAD = 0.25; // a quarter rank beyond the outer CI band
+        // Unzoomed: a quarter rank beyond the outer CI band. Zoomed: 5% of the
+        // fitted span each side (at least 0.05 rank).
+        const Y_PAD = zoomed ? Math.max(0.05, 0.05 * (bandMax - bandMin)) : 0.25;
         let yHigh = bandMax + Y_PAD;
         let yLow = bandMin - Y_PAD;
         if (yHigh <= yLow) yHigh = yLow + 1;
