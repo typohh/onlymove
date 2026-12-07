@@ -1596,6 +1596,18 @@ input, textarea, [contenteditable],
     vertical-align: baseline;
 }
 
+/* Rank-tab zoom reset — shown in the title only while the chart is drag-zoomed. */
+.stats-chart-title .stats-chart-zoom-reset {
+    font: inherit;
+    font-size: 0.85em;
+    margin-left: 0.5em;
+    padding: 0 0.4em;
+    cursor: pointer;
+}
+.stats-chart-title .stats-chart-zoom-reset[hidden] {
+    display: none;
+}
+
 .stats-chart-plot-row {
     display: flex;
     flex-direction: column;

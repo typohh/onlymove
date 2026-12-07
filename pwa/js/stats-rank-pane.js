@@ -81,7 +81,6 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     // gaps. Every value is exact at its grid time (evaluateAt).
     const t0 = entries[0].date;
     const t1 = entries[entries.length - 1].date;
-    const tSpan = Math.max(1, t1 - t0);
     // `decomp` is passed in by the Rank pane (computed once for both chart +
     // summary).
     const GRID_POINTS = 300;
@@ -94,14 +93,19 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     const innerHalf = e => Z * e.seS;
     const outerUp = e => Z * Math.hypot(e.seS, e.sigmaUp);
     const outerDown = e => Z * Math.hypot(e.seS, e.sigmaDown);
-    let gridEvals = [];
-    if (decomp) {
-        for (let i = 0; i < GRID_POINTS; i++) {
-            const t = Math.round(t0 + tSpan * (i / (GRID_POINTS - 1)));
-            const e = evaluateAt(decomp, t);
-            if (e) gridEvals.push({ t, S: e.S, seS: e.seS, sigmaUp: e.sigmaUp, sigmaDown: e.sigmaDown });
+    // The grid is built for a time RANGE: the full history, or the span the user
+    // drag-zoomed to (rebuilt there, so a zoomed view keeps GRID_POINTS of
+    // resolution instead of stretching the full grid's few points across it).
+    const buildGrid = (a, b) => {
+        const span = Math.max(1, b - a);
+        const evals = [];
+        if (decomp) {
+            for (let i = 0; i < GRID_POINTS; i++) {
+                const t = Math.round(a + span * (i / (GRID_POINTS - 1)));
+                const e = evaluateAt(decomp, t);
+                if (e) evals.push({ t, S: e.S, seS: e.seS, sigmaUp: e.sigmaUp, sigmaDown: e.sigmaDown });
+            }
         }
-    }
 
     // Per-grid time-adjustment shift (RATING units), used only for the timed
     // (non-onlymove) server views: the rank line is corrected for the user's solving
@@ -114,11 +118,11 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     // constants (map_rating_to_rank via fit_population_constants). delta = 0
     // (constants or timed data unavailable) ⇒ the timed view is pure rank translation
     // with no time correction.
-    const deltaSeries = windowTimeDeltaRatingSeries(decomp, gridEvals.map(e => e.t));
-    for (let i = 0; i < gridEvals.length; i++) {
-        const d = deltaSeries[i];
-        gridEvals[i].delta = Number.isFinite(d) ? d : 0;
-    }
+        const deltaSeries = windowTimeDeltaRatingSeries(decomp, evals.map(e => e.t));
+        for (let i = 0; i < evals.length; i++) {
+            const d = deltaSeries[i];
+            evals[i].delta = Number.isFinite(d) ? d : 0;
+        }
 
     // Front-page rank over time: the badge's own trajectory (windowRankSeries
     // returns the SHOWN rank, conservatism offset included), evaluated at the SAME
@@ -127,8 +131,16 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     // front-page rank, on OnlyMove and on every server option. This is a DIFFERENT,
     // more reactive estimator than the slow skill line S(t) — plotted so the user
     // can see what they were actually shown, not just the smoothed skill trend.
-    const winSeries = windowRankSeries(decomp, gridEvals.map(e => e.t));
-    for (let i = 0; i < gridEvals.length; i++) gridEvals[i].win = winSeries[i];
+        const winSeries = windowRankSeries(decomp, evals.map(e => e.t));
+        for (let i = 0; i < evals.length; i++) evals[i].win = winSeries[i];
+        return evals;
+    };
+    const fullGrid = buildGrid(t0, t1);
+    // The visible time range and its grid. Drag across the plot to zoom to the
+    // dragged span; a click (or the title's reset button) restores the full range.
+    let viewT0 = t0, viewT1 = t1;
+    let gridEvals = fullGrid;
+    const isZoomed = () => viewT0 !== t0 || viewT1 !== t1;
 
     // Server selector — sits INSIDE the chart title ("[server ▾] rank since
     // <date>"). "OnlyMove" shows the raw, untimed internal rank (no time
@@ -151,8 +163,34 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
     }
     select.value = selectedServer;
 
-    const container = makeChartFrame([select, document.createTextNode(
-        ' ' + getTerm('statsChartRankSince', { date: new Date(t0).toISOString().slice(0, 10) }))]);
+    // Title text: "rank since <first date>" on the full range, "rank <from> – <to>"
+    // when zoomed (or while a drag previews a span), followed by a reset button
+    // shown only when zoomed. Spans under two days carry the time of day too.
+    const titleText = document.createTextNode('');
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'stats-chart-zoom-reset';
+    resetBtn.textContent = '⤢ ' + getTerm('statsChartZoomReset');
+    const fmtDate = (t, withTime) => {
+        const iso = new Date(t).toISOString();
+        return withTime ? iso.slice(0, 16).replace('T', ' ') : iso.slice(0, 10);
+    };
+    const setTitle = (a, b) => {
+        if (a === t0 && b === t1) {
+            titleText.nodeValue = ' ' + getTerm('statsChartRankSince', { date: fmtDate(t0, false) });
+        } else {
+            const withTime = (b - a) < 2 * 86400000;
+            titleText.nodeValue = ' ' + getTerm('statsChartRankRange',
+                { from: fmtDate(a, withTime), to: fmtDate(b, withTime) });
+        }
+    };
+    const syncTitle = () => {
+        setTitle(viewT0, viewT1);
+        resetBtn.hidden = !isZoomed();
+    };
+    syncTitle();
+
+    const container = makeChartFrame([select, titleText, resetBtn]);
 
     // Display transforms for the selected server. The skill line + its band edges
     // are SKILL values, so they take the (temporal) time adjustment then translate;
@@ -199,7 +237,7 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
         { kind: 'dot', color: DOT_CORRECT, text: getTerm('statsLegendCorrect') },
         { kind: 'dot', color: DOT_WRONG, text: getTerm('statsLegendWrong') },
     ];
-    if (gridEvals.length >= 2) {
+    if (fullGrid.length >= 2) {
         legendItems.push(
             { kind: 'line', color: SKILL_STROKE, text: getTerm('statsLegendRank') },
             { kind: 'line', color: FRONTPAGE_STROKE, text: getTerm('statsLegendFrontPageRank') },
@@ -234,11 +272,18 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             if (Number.isFinite(y)) winPts.push({ t: e.t, y });
         }
 
-        // Readout = the STABLE rank (the blue skill line's right endpoint) in the
-        // selected server's scale (time-adjusted + translated for other servers).
-        // Hidden when there's too little data for the line.
-        if (gd.length >= 1) {
-            const cur = gd[gd.length - 1].S;
+        // Readout = the STABLE rank (the blue skill line's right endpoint over the
+        // FULL history — a zoom does not change it) in the selected server's scale
+        // (time-adjusted + translated for other servers). Hidden when there's too
+        // little data for the line.
+        let cur = NaN;
+        for (let i = fullGrid.length - 1; i >= 0 && !Number.isFinite(cur); i--) {
+            const e = fullGrid[i];
+            const vals = [e.S, e.S + outerUp(e), e.S - outerDown(e), e.S + innerHalf(e), e.S - innerHalf(e)]
+                .map(v => skillToDisplay(v, e.delta));
+            if (vals.every(Number.isFinite)) cur = vals[0];
+        }
+        if (Number.isFinite(cur)) {
             // Shared decimal-rank → {label, percent, nextLabel} (band floor,
             // progress from the band's lower edge; GoR/EGF-consistent).
             const { label, percent, nextLabel } = rankProgress(cur, displayLabel);
@@ -255,6 +300,7 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
 
         const dots = [];
         for (const e of entries) {
+            if (e.date < viewT0 || e.date > viewT1) continue;
             const y = rankToDisplay(e.rankValue);
             if (Number.isFinite(y)) dots.push({ t: e.date, y, correct: e.correct });
         }
@@ -267,9 +313,12 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
         // alone would set the scale. The cut is by attempt COUNT, applied as a
         // time threshold since the decomposition sits on a time grid.
         const tScale = entries[Math.floor(entries.length * Y_RANGE_SKIP_FRACTION)].date;
+        // When zoomed, the cut applies only where the view reaches past it; a view
+        // lying wholly inside the climb is scaled on its own contents.
+        const tCut = viewT1 > tScale ? Math.max(viewT0, tScale) : viewT0;
         let bandMin = Infinity, bandMax = -Infinity;
         for (const g of gd) {
-            if (g.t < tScale) continue;
+            if (g.t < tCut) continue;
             bandMin = Math.min(bandMin, g.dn); bandMax = Math.max(bandMax, g.up);
         }
         // The front-page line deliberately does NOT widen the y-range — the window
@@ -277,7 +326,7 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
         // edge where it wanders outside it.
         if (!Number.isFinite(bandMin)) {
             // No decomposition — fall back to the scatter range.
-            const ys = dots.filter(d => d.t >= tScale).map(d => d.y).sort((a, b) => a - b);
+            const ys = dots.filter(d => d.t >= tCut).map(d => d.y).sort((a, b) => a - b);
             bandMin = ys.length ? ys[0] : 0;
             bandMax = ys.length ? ys[ys.length - 1] : 1;
         }
@@ -309,7 +358,8 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             labelTicks.map(t => ({ top: topPct(t.pos), text: t.text })));
 
         const W = 400, H = chartViewBoxHeight(W);
-        const xOf = t => ((t - t0) / tSpan) * W;
+        const viewSpan = Math.max(1, viewT1 - viewT0);
+        const xOf = t => ((t - viewT0) / viewSpan) * W;
         const yOf = v => (1 - (v - yLow) / (yHigh - yLow)) * H;
         const svg = makeChartSvg(W, H);
 
@@ -363,6 +413,8 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             }));
         }
 
+        attachDragZoom(svg, W, H, viewSpan);
+
         const plotRow = buildPlotRow(yaxis, svg);   // no x-axis end-date label
 
         // Greedy-hide y-axis labels that would physically overlap; re-runs on
@@ -371,6 +423,74 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
         labelObserver = observeResize(svg, () => hideOverlappingYTicks(svg, yaxis));
 
         plotHolder.replaceChildren(plotRow);
+    };
+
+    // Drag-to-zoom on the plot. Pointer-down drops a dashed marker at the start
+    // point; dragging shades the selected span and previews its dates in the
+    // title; release zooms to it. A press that never moved past DRAG_MIN_PX is a
+    // click, which restores the full range. touch-action: pan-y keeps a vertical
+    // swipe scrolling the modal (the browser cancels the pointer) while a
+    // horizontal one drags.
+    const DRAG_MIN_PX = 6;
+    const setView = (a, b) => {
+        viewT0 = a; viewT1 = b;
+        gridEvals = isZoomed() ? buildGrid(a, b) : fullGrid;
+        syncTitle();
+        renderPlot();
+    };
+    resetBtn.addEventListener('click', () => setView(t0, t1));
+    const attachDragZoom = (svg, W, H, viewSpan) => {
+        svg.style.touchAction = 'pan-y';
+        svg.style.cursor = 'crosshair';
+        let drag = null;
+        const fracAt = ev => {
+            const r = svg.getBoundingClientRect();
+            return r.width > 0 ? Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) : 0;
+        };
+        const timeAt = f => Math.round(viewT0 + f * viewSpan);
+        const endDrag = () => {
+            if (!drag) return;
+            drag.line.remove(); drag.rect.remove();
+            drag = null;
+        };
+        svg.addEventListener('pointerdown', ev => {
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+            const f0 = fracAt(ev);
+            const rect = svgEl('rect', {
+                x: (f0 * W).toFixed(1), y: 0, width: 0, height: H,
+                fill: 'rgba(37,99,235,0.15)', stroke: 'none',
+            });
+            const line = svgEl('line', {
+                x1: (f0 * W).toFixed(1), x2: (f0 * W).toFixed(1), y1: 0, y2: H,
+                stroke: 'rgba(37,99,235,0.9)', 'stroke-width': '1.5',
+                'stroke-dasharray': '4 3', 'vector-effect': 'non-scaling-stroke',
+            });
+            svg.append(rect, line);
+            drag = { f0, f: f0, x0: ev.clientX, moved: false, id: ev.pointerId };
+            Object.assign(drag, { rect, line });
+            try { svg.setPointerCapture(ev.pointerId); } catch { /* capture is best-effort */ }
+        });
+        svg.addEventListener('pointermove', ev => {
+            if (!drag || ev.pointerId !== drag.id) return;
+            drag.f = fracAt(ev);
+            if (Math.abs(ev.clientX - drag.x0) >= DRAG_MIN_PX) drag.moved = true;
+            const lo = Math.min(drag.f0, drag.f), hi = Math.max(drag.f0, drag.f);
+            drag.rect.setAttribute('x', (lo * W).toFixed(1));
+            drag.rect.setAttribute('width', ((hi - lo) * W).toFixed(1));
+            if (drag.moved) setTitle(timeAt(lo), timeAt(hi));
+        });
+        svg.addEventListener('pointerup', ev => {
+            if (!drag || ev.pointerId !== drag.id) return;
+            const { f0, f, moved } = drag;
+            endDrag();
+            if (!moved) {
+                if (isZoomed()) setView(t0, t1);
+                return;
+            }
+            const a = timeAt(Math.min(f0, f)), b = timeAt(Math.max(f0, f));
+            if (b > a) setView(a, b); else syncTitle();
+        });
+        svg.addEventListener('pointercancel', () => { endDrag(); syncTitle(); });
     };
 
     select.addEventListener('change', () => {

@@ -266,7 +266,7 @@ function renderPage({ rows, belowMin = 0, month = null, months = [] }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>${pageTitle}</title>
 <meta name="description" content="Leaderboard of Only Move solvers — the live week, and the highest rank each player reached in any finished month.">
 <link rel="canonical" href="https://onlymove.net/leaderboard">
@@ -541,7 +541,8 @@ function renderPage({ rows, belowMin = 0, month = null, months = [] }) {
   // so the browser shows the page zoomed OUT just enough to fit it exactly (the
   // scale is computed against the device width captured before any override).
   // Zoom-out only — when the screen already fits the content, the meta is left
-  // alone (scale 1, intended font size); pinch-zoom stays available either way.
+  // alone (scale 1, intended font size). User zoom is locked either way: the
+  // rewritten meta pins min = max = the fitted scale.
   var baseWidth = 0;
   function fitToWidth() {
     var doc = document.documentElement;
@@ -550,7 +551,8 @@ function renderPage({ rows, belowMin = 0, month = null, months = [] }) {
     if (w <= doc.clientWidth) return;
     var scale = baseWidth / w;
     document.querySelector('meta[name=viewport]')
-      .setAttribute('content', 'width=' + w + ', initial-scale=' + scale);
+      .setAttribute('content', 'width=' + w + ', initial-scale=' + scale +
+        ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no');
   }
 
   function render() {

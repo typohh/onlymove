@@ -191,7 +191,7 @@ function renderPage(view) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>onlymove — Statistics</title>
 <meta name="description" content="Community statistics for Only Move: attempts, solvers, rank distribution and served difficulty over the past week.">
 <link rel="canonical" href="https://onlymove.net/statistics">
