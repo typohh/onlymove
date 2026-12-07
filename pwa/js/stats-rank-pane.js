@@ -7,7 +7,7 @@
 
 import { state } from './state.js';
 import { getTerm } from './i18n.js';
-import { evaluateAt, rankAfterRatingDelta, windowRankSeries, estimateWindowRank, windowTimeDeltaRatingSeries } from './rank-decomposition.js';
+import { evaluateAt, rankAfterRatingDelta, windowRankSeries, estimateWindowRank, windowTimeDeltaRatingSeries, skillTimeDeltaRatingSeries } from './rank-decomposition.js';
 import { RANK_TRANSLATION_SERVERS, internalRankToServerRank } from './rank-translation.js';
 import { rankToLabel, rankProgress } from '../shared/rank-math.js';
 import {
@@ -107,27 +107,30 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             }
         }
 
-    // Per-grid time-adjustment shift (RATING units), used only for the timed
-    // (non-onlymove) server views: the rank line is corrected for the user's solving
+    // Per-grid time-adjustment shifts (RATING units), used only for the timed
+    // (non-onlymove) server views: each line is corrected for the user's solving
     // times AT THAT POINT IN TIME (the correction is temporal) — practice here is
-    // untimed while server ranks reflect timed play. At each grid time it is
-    // windowTimeDeltaRatingSeries: the SAME trailing WIN_CAP window and (M − age)/M
-    // positional weights as windowRankSeries, over the SAME decomp.attempts, read
-    // once on time-credited outcomes and once on plain ones — so the adjustment and
-    // the rank it adjusts share one weighted sample. Its constants are population
-    // constants (map_rating_to_rank via fit_population_constants). delta = 0
-    // (constants or timed data unavailable) ⇒ the timed view is pure rank translation
-    // with no time correction.
-        const deltaSeries = windowTimeDeltaRatingSeries(decomp, evals.map(e => e.t));
+    // untimed while server ranks reflect timed play. Each line takes the adjustment
+    // of ITS OWN estimator, read once on time-credited outcomes and once on plain
+    // ones: `delta` for the skill line and its bands is the skill smoother's
+    // (skillTimeDeltaRatingSeries), `winDelta` for the front-page line is the
+    // window's (windowTimeDeltaRatingSeries — the same trailing WIN_CAP window and
+    // weights as windowRankSeries, so it reproduces the live badge). Giving the
+    // smooth line the window's delta mirrors the window's noise onto it. delta = 0
+    // (constants or timed data unavailable) ⇒ the timed view is pure rank
+    // translation with no time correction.
+        const ts = evals.map(e => e.t);
+        const skillDeltas = skillTimeDeltaRatingSeries(decomp, ts);
+        const winDeltas = windowTimeDeltaRatingSeries(decomp, ts);
         for (let i = 0; i < evals.length; i++) {
-            const d = deltaSeries[i];
-            evals[i].delta = Number.isFinite(d) ? d : 0;
+            evals[i].delta = Number.isFinite(skillDeltas[i]) ? skillDeltas[i] : 0;
+            evals[i].winDelta = Number.isFinite(winDeltas[i]) ? winDeltas[i] : 0;
         }
 
     // Front-page rank over time: the badge's own trajectory (windowRankSeries
     // returns the SHOWN rank, conservatism offset included), evaluated at the SAME
     // grid times as the skill line so each point reuses that time's display
-    // transform + time-adjust delta. Its right endpoint equals the current
+    // transform and its OWN (window) time-adjust delta. Its right endpoint equals the current
     // front-page rank, on OnlyMove and on every server option. This is a DIFFERENT,
     // more reactive estimator than the slow skill line S(t) — plotted so the user
     // can see what they were actually shown, not just the smoothed skill trend.
@@ -263,12 +266,13 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             if ([S, up, dn, iu, id].every(Number.isFinite)) gd.push({ t: e.t, S, up, dn, iu, id });
         }
 
-        // Front-page rank line in display space (same transform + per-time delta
-        // as the skill line, so it reacts to the server dropdown identically).
+        // Front-page rank line in display space (the skill line's transform with the
+        // window's own per-time delta, so it reacts to the server dropdown
+        // identically and ends on the live badge).
         const winPts = [];
         for (const e of gridEvals) {
             if (typeof e.win !== 'number' || !Number.isFinite(e.win)) continue;
-            const y = skillToDisplay(e.win, e.delta);
+            const y = skillToDisplay(e.win, e.winDelta);
             if (Number.isFinite(y)) winPts.push({ t: e.t, y });
         }
 

@@ -548,3 +548,11 @@ export function windowTimeDeltaRating(credit, curve, end = credit.plain.length) 
     }
     return shift - TIME_ADJUST.center * (share / total);
 }
+
+// The credit's typical shift (`center`, rating units) scaled by `timedShare`, the
+// share of an estimate's weight that carries a recorded time — what any reader that
+// turns credits into a rating takes back out (windowTimeDeltaRating does it inline
+// for the window). 0 when no usable constants shipped.
+export function timeCentreShift(timedShare) {
+    return TIME_ADJUST ? TIME_ADJUST.center * timedShare : 0;
+}

@@ -55,7 +55,7 @@
 
 import { state, updateUserRank, updateServeRank, updateDisplayRank, updateRankSe } from './state.js';
 import { interpExtrap } from '../shared/rank-math.js';
-import { estimateWindowRankFromFlat, windowMLE, displayRankFor, WIN_CAP, applyM, flattenAttempt, seFloorAt, creditAttempts, windowTimeDeltaRating } from '../shared/rank-window.js';
+import { estimateWindowRankFromFlat, windowMLE, displayRankFor, WIN_CAP, applyM, flattenAttempt, seFloorAt, creditAttempts, windowTimeDeltaRating, timeCentreShift } from '../shared/rank-window.js';
 import { sigmoid, gaussianWeight as gaussianWeightUntruncated, lowerBound } from './math-utils.js';
 import { clearSpan, anchorInfo } from './irt.js';
 import { smoothSkill, SESSION_GAP_MS } from './skill-smoother.js';
@@ -425,6 +425,57 @@ export function windowTimeDeltaRatingSeries(decomp, times) {
         while (idx < attempts.length && attempts[idx].t <= times[i]) idx++;
         if (idx === 0) continue;
         out[i] = windowTimeDeltaRating(credit, curve, idx);
+    }
+    return out;
+}
+
+// The time adjustment (RATING units) for the SKILL line — its counterpart of
+// windowTimeDeltaRatingSeries, which belongs to the window (front-page) line. The
+// skill smoother is fitted a second time over the time-credited outcomes, and at
+// each of `times` the two smoothed skills are read back through the curve and
+// differenced, with the credit's centre taken back out at the local timed share.
+// Applying the WINDOW's delta to the skill line instead would import the window's
+// noise, anti-correlated with its level (a window of more wins has more slow wins to
+// credit down), and mirror the front-page line onto the smooth one.
+//
+// The timed share is the timed fraction of attempts under a TAU_V_MS Gaussian
+// kernel around t — 1 for a history whose attempts all carry times, easing across
+// a stretch of legacy untimed ones. The credited fit is cached on `decomp`, so a
+// re-read over a zoomed grid does not refit. Aligned 1:1 with `times`; null where
+// no usable constants shipped.
+export function skillTimeDeltaRatingSeries(decomp, times) {
+    const out = new Array(times.length).fill(null);
+    const attempts = decomp && decomp.attempts;
+    const curve = curveForSize(9);   // one shared curve, written to both size keys
+    if (!attempts || !attempts.length || !curve) return out;
+    if (decomp.creditedSkill === undefined) {
+        const credit = creditAttempts(attempts, attempts.map(a => a.src?.timeTaken));
+        decomp.creditedSkill = null;
+        if (credit) {
+            const same = credit.credited.every((c, i) => c === credit.plain[i]);
+            decomp.creditedSkill = {
+                timed: credit.timed,
+                skill: same ? decomp.skill : smoothSkill(credit.credited),
+            };
+        }
+    }
+    const cs = decomp.creditedSkill;
+    if (!cs) return out;
+    const toRating = r => interpExtrap(r, curve.ranks, curve.ratings);
+    for (let i = 0; i < times.length; i++) {
+        const t = times[i];
+        const lo = lowerBound(attempts, t - KERNEL_TRUNC_SIGMA * TAU_V_MS, a => a.t);
+        const hi = lowerBound(attempts, t + KERNEL_TRUNC_SIGMA * TAU_V_MS + 1, a => a.t);
+        let w = 0, wt = 0;
+        for (let j = lo; j < hi; j++) {
+            const g = gaussianWeight((attempts[j].t - t) / TAU_V_MS);
+            w += g; if (cs.timed[j]) wt += g;
+        }
+        const share = w > 0 ? wt / w : 0;
+        if (!(share > 0)) { out[i] = 0; continue; }
+        const shift = cs.skill === decomp.skill ? 0
+            : toRating(cs.skill.at(t).S) - toRating(decomp.skill.at(t).S);
+        out[i] = shift - timeCentreShift(share);
     }
     return out;
 }
