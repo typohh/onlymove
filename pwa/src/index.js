@@ -19,6 +19,7 @@ import { handleProfileHide, handleProfile } from './handlers/profile.js';
 import { handleAlias } from './handlers/alias.js';
 import { handleGoogleSignIn, handleGoogleLink, handleGoogleUnlink } from './handlers/google.js';
 import { handleRefit } from './handlers/refit.js';
+import { handleMotifEdit } from './handlers/motif-edit.js';
 import { reconcileBuffers, pruneIdleLeaderboardRows, refreshAgaRatings, recordMonthlyLeaderboards } from './leaderboard.js';
 
 // Per-IP rate-limited endpoints, checked BEFORE any handler touches D1 so a
@@ -36,6 +37,8 @@ const WRITE_ROUTES = [
   { path: '/schedule', method: 'POST', limiter: 'RL_WRITE', handler: handleSchedule },
   { path: '/rank-survey', method: 'POST', limiter: 'RL_WRITE', handler: handleRankSurvey },
   { path: '/share-event', method: 'POST', limiter: 'RL_WRITE', handler: handleShareEvent },
+  // A player's own list of the motifs a problem tests, logged as training data.
+  { path: '/motif-edit', method: 'POST', limiter: 'RL_WRITE', handler: handleMotifEdit },
   // Leaderboard identity: the user binds their account to an EGD/AGA player they
   // picked out of the Account dialog's search, or drops the binding again. The
   // search itself is client-side (the Worker cannot reach EGD at all), so these

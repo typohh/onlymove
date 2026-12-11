@@ -627,6 +627,8 @@ const ACCOUNT_WIPE_KEYS = [
     'recallPausedUntil',
     // The old account's curated ignored-problems list.
     'ignoredProblems_v1',
+    // The old account's own motif answers (motif-edit.js).
+    'motifEdits_v1',
     // The server-side recall schedule snapshot belongs to the old account;
     // the new account's first upload must go replace-all.
     'recallScheduleSnapshot',

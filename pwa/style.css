@@ -755,8 +755,49 @@ input, textarea, [contenteditable],
     background: var(--ink-muted);
 }
 
-.motif-bubble-tab {
+/* The title row: the tab, and over its right end the review list's pencil. The
+   pencil is a sibling of the tab rather than a child because both are buttons. */
+.motif-bubble-head {
     flex: 0 0 auto;
+    position: relative;         /* anchors the pencil */
+    display: flex;
+}
+.motif-bubble-edit {
+    position: absolute;
+    top: 50%;
+    right: 0.3em;
+    transform: translateY(-50%);
+    width: 1.6em;
+    height: 1.6em;
+    padding: 0.3em;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font-size: var(--type-shell);
+    opacity: 0.55;
+    cursor: pointer;
+}
+.motif-bubble-edit[hidden] {
+    display: none;
+}
+.motif-bubble-edit:hover,
+.motif-bubble-edit:focus-visible {
+    opacity: 1;
+}
+.motif-bubble-edit svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.motif-bubble-tab {
+    flex: 1 1 auto;
+    min-width: 0;
     position: relative;         /* anchors the count badge (.btn-badge) */
     background-color: var(--surface);
     box-shadow: inset 0 0 0 1px var(--hairline);
@@ -801,6 +842,10 @@ input, textarea, [contenteditable],
 /* The review list ("what this tests") is always open and has nothing to
    count: no badge, and its tab is live only where it lifts the bubble. */
 .motif-bubble-static .btn-badge {
+    display: none;
+}
+/* A reviewed problem with no motif past the gate: the title and pencil alone. */
+.motif-bubble-empty .motif-bubble-content {
     display: none;
 }
 
@@ -927,8 +972,11 @@ input, textarea, [contenteditable],
         pointer-events: none;
         background-color: transparent;
         box-shadow: none;
-        padding: 0.3333em 0.6667em 0.15em;
+        padding: 0.3333em 1.6em 0.15em;  /* clear of the pencil, kept centred */
         margin-bottom: 0;
+    }
+    .motif-bubble-edit {
+        right: 0;
     }
     .motif-bubble-static .motif-bubble-tab-label {
         font-size: 0.7em;
@@ -1024,6 +1072,36 @@ input, textarea, [contenteditable],
     margin: 0;
     text-align: left;
     line-height: 1.6;
+}
+
+/* --- Motif editor (js/motif-edit.js) ----------------------------------------
+   A tick list in two columns, each entry with its "?" beside it. The label is
+   the tap target; the "?" sits outside it so asking what a motif is never
+   ticks it. */
+.motif-edit-list {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    gap: 0.2857em 1.4em;
+    max-height: calc(0.5 * var(--app-h));
+    overflow-y: auto;
+}
+.motif-edit-row {
+    display: flex;
+    align-items: center;
+    gap: 0.2857em;
+}
+.motif-edit-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.4286em;
+    cursor: pointer;
+}
+.motif-edit-row input {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin: 0;
 }
 
 /* --- Board-size picker (js/main.js showBoardSizePicker) --------------------

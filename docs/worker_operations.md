@@ -19,6 +19,7 @@ CLAUDE.md carries the short form and points here.
 | `POST /schedule` | Recall-reminder schedule, in **diff mode**: the client keeps a per-row hour-rounded snapshot in local storage and sends only changed rows plus explicit removals, because each upsert bills the row *plus its two partial indexes* and replace-all is the heaviest D1 write path. A legacy `{schedule}` replace-all is still accepted. **Every call, even an empty diff, bumps `push_subscriptions.last_seen_at`** — the cron's mid-session suppression watermark. |
 | `POST /rank-survey` | Per-server rank declarations → `rank_surveys`. |
 | `POST /share-event` | Share-link create/open analytics → `share_events`. The client sends user, problem and size and, for opens, `document.referrer`; the Worker stamps the Cloudflare edge geo-IP `country`. |
+| `POST /motif-edit` | A player's own answer to which motifs a problem tests, from the pencil on the review-mode list → one appended `motif_edits` row. Nothing reads it back into the app. |
 | `POST /link`, `POST /unlink` | Bind or release this account's self-selected EGD or AGA player. See `leaderboard_and_community_stats.md`. |
 | `POST /google/signin`, `POST /google/link`, `POST /google/unlink` | Google sign-in. `signin` only RESOLVES which code a verified Google account is bound to and writes nothing. See `client_sync_and_cache.md`. |
 | `GET /profile` | The federation binding, the `hidden_profiles` flag and a `google` boolean, `no-store` — the Account dialog's whole panel in one read. Its URL is the userId and nothing else, so it **belongs in the service worker's dynamic-GET bypass list**. |
@@ -35,6 +36,7 @@ Binding `DB` → database `tsumego-reports`. Schema lives in `pwa/schema.sql` (i
 - **`recall_schedule`** — what the cron walks.
 - **`rank_surveys`** — self-reported ranks per server.
 - **`share_events`** — share-link create/open analytics.
+- **`motif_edits`** — players' own motif labels per problem, an append-only log collected for training the motifs: one row per save, the newest per `(user_id, problem)` being that player's current answer. `motifs`, `predicted` (what the axes said at the time) and `offered` (what the dialog listed) are JSON arrays of canonical English names, because an axis index means something else after a refit. **Read a motif as rejected only when it is in `offered` and not in `motifs`** — one missing from `offered` was never asked about. **A pipeline reader must drop `ignored_users`** (`not_ignored_sql()`), as for the attempt log.
 - **`external_ids`** — the leaderboard identity binding, one row per LINKED account, holding the `egd_pin`/`aga_id` plus the `display_name`/`country_code` snapshotted at link time. The per-column UNIQUE indexes are what make a claim exclusive.
 - **`hidden_profiles`** — presence means leaderboard opt-out.
 - **`google_accounts`** — `google_sub` PK → `user_id` UNIQUE, which is the exclusivity in both directions. The opaque subject id ONLY, no address.

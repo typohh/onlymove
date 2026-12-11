@@ -325,10 +325,16 @@
              list would not fit (see style.css + motif-bubble.js). -->
         <div id="motif-bubble" class="motif-bubble motif-bubble-hidden" aria-hidden="true">
           <div id="motif-bubble-content" class="motif-bubble-content"></div>
-          <button id="motif-bubble-tab" class="motif-bubble-tab" type="button">
-            <span id="motif-bubble-tab-label" class="motif-bubble-tab-label"></span>
-            <span id="motif-bubble-count" class="btn-badge"></span>
-          </button>
+          <div class="motif-bubble-head">
+            <button id="motif-bubble-tab" class="motif-bubble-tab" type="button">
+              <span id="motif-bubble-tab-label" class="motif-bubble-tab-label"></span>
+              <span id="motif-bubble-count" class="btn-badge"></span>
+            </button>
+            <!-- Review only: opens the motif editor (js/motif-edit.js). -->
+            <button id="motif-bubble-edit" class="motif-bubble-edit" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>

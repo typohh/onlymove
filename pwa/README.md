@@ -69,6 +69,7 @@ The `lib/` bundles (WGo.js and JSZip) are loaded as classic scripts from `index.
 │   ├── stats-rank-pane.js, stats-weaknesses.js
 │   ├── stats-time-chart.js, stats-activity-chart.js, chart-svg.js
 │   ├── motif-bubble.js      # Review-time motif surfacing
+│   ├── motif-edit.js        # The player's own motif list for a problem, logged for training
 │   ├── onboarding.js, audio.js, i18n.js, share.js
 │   ├── notifications.js     # Push opt-in + subscription management
 │   ├── account-ui.js, rank-survey-prompt.js, registration.js, invite-access.js
@@ -88,7 +89,7 @@ The `lib/` bundles (WGo.js and JSZip) are loaded as classic scripts from `index.
 │   ├── guards.js            # id/user validation, per-IP rate limiting, maintenance freeze
 │   ├── handlers/            # One module per route, NAMED FOR THE ROUTE (report,
 │   │                        #   report-backfill, sync, push, schedule, rank-survey,
-│   │                        #   share-event, profile, alias, register, leaderboard-page,
+│   │                        #   share-event, motif-edit, profile, alias, register, leaderboard-page,
 │   │                        #   statistics-page, tournament-page, invite-tool)
 │   ├── leaderboard.js       # Leaderboard buffer maintenance, row resolution, monthly-history freeze/read
 │   ├── aliases.js           # Self-chosen leaderboard alias: validate against the word tables, set/clear

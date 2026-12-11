@@ -29,7 +29,9 @@
 // That is the WEAKNESSES list. The review list ("what this tests") is about
 // the problem on the board and is always open: its tab is a plain title, with
 // no badge, and is live only in portrait when the list runs off the screen,
-// where it lifts the bubble over the board and back.
+// where it lifts the bubble over the board and back. Its title carries a pencil
+// that opens the motif editor (motif-edit.js), so the title stands even over an
+// empty list: a problem the axes say nothing about is where an answer is wanted.
 //
 // The badge counts every finding the list has, not only the MAX_MOTIFS it
 // prints, so a closed bubble still says how much is behind it.
@@ -45,6 +47,7 @@ import { explainMotif, explainPace } from './motif-explain.js';
 import { computePaceReadings, PACE_KINDS } from './pace-readings.js';
 import { computeMotifStats } from './motif-stats.js';
 import { orientReadings, isFlagged } from './motif-readings.js';
+import { canEditMotifs, showMotifEditor } from './motif-edit.js';
 
 const MIN_Z = MOTIF_Z;    // include a problem motif only past the shared gate
 const MAX_MOTIFS = 3;
@@ -76,6 +79,7 @@ const OPEN_KEY = 'motifBubbleOpen';
 // (it depends on the weakness posterior, not on the shown problem). A cache
 // key of the last-rendered content keeps the per-repaint rebuild cheap.
 let _problemMotifs = { items: [], total: 0 };
+let _problem = null;   // the problem those motifs are about
 let _renderedKey = null;
 let _open = readOpen();
 let _lifted = false;   // portrait, list does not fit: opened over the board
@@ -247,6 +251,7 @@ function trainingFocusMotifs() {
 export function populateMotifBubble(problem) {
     const bubble = el('motif-bubble');
     if (!bubble) return;
+    _problem = problem;
     _problemMotifs = topMotifs(problem);
     _lifted = false;   // always (re)appear parked
     syncMotifBubble();
@@ -256,7 +261,8 @@ export function populateMotifBubble(problem) {
  * Derive content and visibility from current state; safe to call on every UI
  * refresh. Review mode shows the reviewed problem's motifs, and only at the
  * root position (no motifs exist for deeper nodes). Solving mode shows the
- * training-focus list. Linked play and empty lists show nothing — there is
+ * training-focus list. Linked play and empty lists show nothing, except that a
+ * reviewed problem open to feedback keeps its title for the pencil — there is
  * deliberately no empty-state text.
  */
 export function syncMotifBubble() {
@@ -275,8 +281,12 @@ export function syncMotifBubble() {
         titleKey = 'trainingFocusTitle';
     }
     const motifs = found.items;
-    const show = motifs.length > 0;
     _static = titleKey === 'motifTitle';
+    const editable = _static && canEditMotifs(_problem);
+    const show = motifs.length > 0 || editable;
+    bubble.classList.toggle('motif-bubble-empty', motifs.length === 0);
+    const editButton = el('motif-bubble-edit');
+    if (editButton) editButton.hidden = !editable;
 
     // Rebuild the DOM only when the content actually changed — this runs on
     // every repaint.
@@ -335,6 +345,13 @@ export function initMotifBubble() {
         else _lifted = !_lifted;
         refreshMotifBubbleMetrics();
     });
+
+    const editButton = el('motif-bubble-edit');
+    if (editButton) {
+        editButton.title = getTerm('motifEditLabel');
+        editButton.setAttribute('aria-label', getTerm('motifEditLabel'));
+        editButton.addEventListener('click', () => showMotifEditor(_problem));
+    }
 
     // Keep the portrait anchor in sync with viewport / orientation changes.
     let raf = 0;

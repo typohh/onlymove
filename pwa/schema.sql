@@ -560,3 +560,26 @@ INSERT OR IGNORE INTO alias_animals (word) VALUES
     ('Hare'), ('Lion'), ('Bear'), ('Horse'), ('Eagle'), ('Serpent'),
     ('Whale'), ('Phoenix'), ('Griffin'), ('Mongoose');
 -- <<< alias-seed
+
+-- Players' own answers to "which motifs does this problem test", from the pencil
+-- in the review-mode list (POST /motif-edit, js/motif-edit.js). An append-only
+-- log: one row per save, the newest row per (user_id, problem) being that
+-- player's current answer, and a save that changes nothing is a confirmation.
+-- Nothing reads it back into the app; it is collected as training data.
+--
+-- motifs / predicted / offered are JSON arrays of CANONICAL ENGLISH motif names
+-- (the rule names of utils/rating/motif_rules.py), never axis indices, which
+-- renumber when the shipped set changes:
+--   motifs     what the player says the problem tests
+--   predicted  what the shipped axes said at the time (past MOTIF_Z)
+--   offered    every motif the dialog listed. Only offered-and-absent-from-motifs
+--              means "no"; a motif that was not offered was never asked about.
+CREATE TABLE IF NOT EXISTS motif_edits (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    TEXT NOT NULL,
+    problem    TEXT NOT NULL,
+    motifs     TEXT NOT NULL,
+    predicted  TEXT NOT NULL,
+    offered    TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
