@@ -329,11 +329,13 @@ export function buildRatingHistoryChart(history = state.answerHistory, decomp) {
             if (zoomed) { bandMin = Math.min(bandMin, g.id); bandMax = Math.max(bandMax, g.iu); }
             else { bandMin = Math.min(bandMin, g.dn); bandMax = Math.max(bandMax, g.up); }
         }
-        // Unzoomed, the front-page line deliberately does NOT widen the y-range —
-        // the window focuses on the skill band, and the front-page line clips at
-        // the chart edge where it wanders outside it.
-        if (zoomed) {
-            for (const w of winPts) { bandMin = Math.min(bandMin, w.y); bandMax = Math.max(bandMax, w.y); }
+        // The front-page line widens the y-range in both views (unzoomed, past the
+        // same climb cut). It is the SHOWN rank, conservatism offset included, so on
+        // a short history — where that offset is large — it runs well below the
+        // skill band and would otherwise sit off the bottom of the chart.
+        for (const w of winPts) {
+            if (w.t < tCut) continue;
+            bandMin = Math.min(bandMin, w.y); bandMax = Math.max(bandMax, w.y);
         }
         if (!Number.isFinite(bandMin)) {
             // No decomposition — fall back to the scatter range.
